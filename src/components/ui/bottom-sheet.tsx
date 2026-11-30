@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import {
   isSheetFormControl,
   nextSheetGesturePhase,
@@ -9,6 +10,15 @@ import {
   shouldDismissSheet,
   type SheetGesturePhase,
 } from "@/components/ui/bottom-sheet-gesture";
+
+const SheetFooterContext = createContext<HTMLElement | null>(null);
+
+/** No telemóvel, as ações ficam fixas por baixo da área que faz scroll. No desktop ficam no sítio. */
+export function SheetFooter({ children }: { children: ReactNode }) {
+  const slot = useContext(SheetFooterContext);
+  if (!slot) return children;
+  return createPortal(children, slot);
+}
 
 type BottomSheetProps = {
   open: boolean;
@@ -39,12 +49,13 @@ function fitSheetToVisibleViewport(dialog: HTMLDialogElement, panel: HTMLElement
   const visibleHeight = viewport?.height ?? window.innerHeight;
   const offsetTop = viewport?.offsetTop ?? 0;
   const obscuredBottom = viewport ? Math.max(0, window.innerHeight - visibleHeight - offsetTop) : 0;
-  const chrome = tall ? 8 : 20;
+  const chrome = tall ? 8 : 12;
   const height = Math.max(240, Math.round(visibleHeight - chrome));
   dialog.style.bottom = `${Math.round(obscuredBottom)}px`;
   dialog.style.height = `${height}px`;
   dialog.style.maxHeight = `${height}px`;
-  panel.style.height = `${height}px`;
+  panel.style.height = "100%";
+  panel.style.maxHeight = "100%";
 }
 
 function clearPanelMotion(panel: HTMLElement) {
@@ -56,6 +67,7 @@ function clearPanelMotion(panel: HTMLElement) {
 export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = false, children }: BottomSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [footerSlot, setFooterSlot] = useState<HTMLDivElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const grabRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -95,23 +107,10 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
     if (!dialog || !panel || !scroller || !grab) return;
 
     let tracking: Tracking | null = null;
-    let raf = 0;
-    let pendingY = 0;
     let settleTimer = 0;
     let fitFrame = 0;
     let dragging = false;
     let closing = false;
-
-    const writeOffset = (y: number) => {
-      pendingY = y;
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
-        raf = 0;
-        panel.style.transition = "none";
-        panel.style.transform = `translate3d(0, ${pendingY}px, 0)`;
-        panel.dataset.sheetMotion = "drag";
-      });
-    };
 
     const finishClose = () => {
       window.clearTimeout(settleTimer);
@@ -179,7 +178,7 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
       };
     };
 
-    const move = (id: number, x: number, y: number, event: PointerEvent) => {
+    const move = (id: number, x: number, y: number, prevent?: () => void) => {
       if (!tracking || tracking.pointerId !== id || closing) return;
       const deltaY = y - tracking.startY;
       const deltaX = x - tracking.startX;
@@ -194,15 +193,21 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
       });
       tracking.phase = phase;
       if (phase !== "dismiss") return;
-      if (!tracking.captured) {
-        const captureTarget = tracking.fromHandle ? grab : scroller;
-        captureTarget.setPointerCapture(id);
-        tracking.captured = true;
+      if (!tracking.captured && tracking.fromHandle) {
+        try {
+          grab.setPointerCapture(id);
+          tracking.captured = true;
+        } catch {
+          tracking.captured = false;
+        }
       }
-      event.preventDefault();
+      prevent?.();
       dragging = true;
       if (liveScrollTop <= 0) scroller.scrollTop = 0;
-      writeOffset(sheetDragOffset(deltaY));
+      const offset = sheetDragOffset(deltaY);
+      panel.style.transition = "none";
+      panel.style.transform = `translate3d(0, ${offset}px, 0)`;
+      panel.dataset.sheetMotion = "drag";
     };
 
     const end = (id: number, y: number) => {
@@ -221,18 +226,73 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
     };
 
     const onGrabPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0) return;
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
       begin(true, event.pointerId, event.clientX, event.clientY, event.target);
       if (!tracking) return;
       grab.setPointerCapture(event.pointerId);
       tracking.captured = true;
     };
     const onContentPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0) return;
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
       begin(false, event.pointerId, event.clientX, event.clientY, event.target);
     };
-    const onPointerMove = (event: PointerEvent) => move(event.pointerId, event.clientX, event.clientY, event);
-    const onPointerUp = (event: PointerEvent) => end(event.pointerId, event.clientY);
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      move(event.pointerId, event.clientX, event.clientY, () => event.preventDefault());
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      end(event.pointerId, event.clientY);
+    };
+
+    const onGrabTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      begin(true, touch.identifier, touch.clientX, touch.clientY, event.target);
+    };
+    const onGrabTouchMove = (event: TouchEvent) => {
+      if (!tracking?.fromHandle) return;
+      const touch = [...event.touches].find((item) => item.identifier === tracking?.pointerId);
+      if (!touch) return;
+      move(touch.identifier, touch.clientX, touch.clientY, () => event.preventDefault());
+    };
+    const onGrabTouchEnd = (event: TouchEvent) => {
+      const touch = [...event.changedTouches].find((item) => item.identifier === tracking?.pointerId);
+      if (!touch) return;
+      end(touch.identifier, touch.clientY);
+    };
+
+    let formDrag: { id: number; startY: number; startX: number; startScroll: number; mode: "pending" | "scroll" | "ignore" } | null = null;
+    const onFormTouchStart = (event: TouchEvent) => {
+      if (dragging || closing || event.touches.length !== 1) return;
+      if (!isSheetFormControl(event.target)) return;
+      const touch = event.touches[0];
+      formDrag = {
+        id: touch.identifier,
+        startY: touch.clientY,
+        startX: touch.clientX,
+        startScroll: scroller.scrollTop,
+        mode: "pending",
+      };
+    };
+    const onFormTouchMove = (event: TouchEvent) => {
+      if (!formDrag) return;
+      const touch = [...event.touches].find((item) => item.identifier === formDrag?.id);
+      if (!touch) return;
+      const deltaY = touch.clientY - formDrag.startY;
+      const deltaX = touch.clientX - formDrag.startX;
+      if (formDrag.mode === "pending") {
+        if (Math.abs(deltaY) < 8 && Math.abs(deltaX) < 8) return;
+        formDrag.mode = Math.abs(deltaX) > Math.abs(deltaY) ? "ignore" : "scroll";
+      }
+      if (formDrag.mode !== "scroll") return;
+      event.preventDefault();
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      scroller.scrollTop = Math.min(maxScroll, Math.max(0, formDrag.startScroll - deltaY));
+    };
+    const onFormTouchEnd = () => {
+      formDrag = null;
+    };
 
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
@@ -256,7 +316,15 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
     viewport?.addEventListener("resize", scheduleFit);
     viewport?.addEventListener("scroll", scheduleFit);
     grab.addEventListener("pointerdown", onGrabPointerDown);
+    grab.addEventListener("touchstart", onGrabTouchStart, { passive: true });
+    grab.addEventListener("touchmove", onGrabTouchMove, { passive: false });
+    grab.addEventListener("touchend", onGrabTouchEnd);
+    grab.addEventListener("touchcancel", onGrabTouchEnd);
     scroller.addEventListener("pointerdown", onContentPointerDown);
+    scroller.addEventListener("touchstart", onFormTouchStart, { passive: true, capture: true });
+    scroller.addEventListener("touchmove", onFormTouchMove, { passive: false, capture: true });
+    scroller.addEventListener("touchend", onFormTouchEnd, { capture: true });
+    scroller.addEventListener("touchcancel", onFormTouchEnd, { capture: true });
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
@@ -264,14 +332,21 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
 
     return () => {
       closeRef.current = () => {};
-      window.cancelAnimationFrame(raf);
       window.cancelAnimationFrame(fitFrame);
       window.clearTimeout(settleTimer);
       releaseCapture();
       viewport?.removeEventListener("resize", scheduleFit);
       viewport?.removeEventListener("scroll", scheduleFit);
       grab.removeEventListener("pointerdown", onGrabPointerDown);
+      grab.removeEventListener("touchstart", onGrabTouchStart);
+      grab.removeEventListener("touchmove", onGrabTouchMove);
+      grab.removeEventListener("touchend", onGrabTouchEnd);
+      grab.removeEventListener("touchcancel", onGrabTouchEnd);
       scroller.removeEventListener("pointerdown", onContentPointerDown);
+      scroller.removeEventListener("touchstart", onFormTouchStart, { capture: true });
+      scroller.removeEventListener("touchmove", onFormTouchMove, { capture: true });
+      scroller.removeEventListener("touchend", onFormTouchEnd, { capture: true });
+      scroller.removeEventListener("touchcancel", onFormTouchEnd, { capture: true });
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
@@ -305,9 +380,12 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
           <span className="h-1.5 w-12 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden />
           <span className="sr-only">Desliza para baixo para fechar</span>
         </div>
-        <div ref={scrollerRef} className="bottom-sheet-body" data-testid="bottom-sheet-scroller">
-          {children}
-        </div>
+        <SheetFooterContext.Provider value={footerSlot}>
+          <div ref={scrollerRef} className="bottom-sheet-body" data-testid="bottom-sheet-scroller">
+            {children}
+          </div>
+          <div ref={setFooterSlot} className="bottom-sheet-footer" />
+        </SheetFooterContext.Provider>
       </div>
     </dialog>
   );

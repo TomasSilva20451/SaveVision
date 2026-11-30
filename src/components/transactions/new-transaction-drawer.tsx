@@ -15,7 +15,7 @@ import {
   secondaryButtonClassName,
 } from "@/components/ui/form-styles";
 import { FormReturnTo } from "@/components/ui/form-return-to";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { BottomSheet, SheetFooter } from "@/components/ui/bottom-sheet";
 import { SideDrawer } from "@/components/ui/side-drawer";
 
 type AccountOption = { id: string; name: string };
@@ -34,11 +34,12 @@ function useMinWidthMd() {
   );
 }
 
-function SubmitButton({ label, className }: { label: string; className?: string }) {
+function SubmitButton({ label, className, form }: { label: string; className?: string; form?: string }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
+      form={form}
       className={className ? `${primaryButtonClassName} ${className}` : primaryButtonClassName}
       disabled={pending}
       aria-busy={pending}
@@ -64,6 +65,7 @@ export function NewTransactionDrawer({
   const [suggestionError, setSuggestionError] = useState("");
   const [suggestionPending, setSuggestionPending] = useState(false);
   const titleId = useId();
+  const formId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const requestSequence = useRef(0);
   const lastFingerprint = useRef("");
@@ -175,6 +177,7 @@ export function NewTransactionDrawer({
           <p className="px-5 py-6 text-sm text-slate-600">São necessárias pelo menos duas contas.</p>
         ) : (
           <form
+            id={formId}
             action={
               mode === "expense" ? createExpenseAction : mode === "income" ? createIncomeAction : createTransferAction
             }
@@ -326,23 +329,26 @@ export function NewTransactionDrawer({
                 </>
               ) : null}
             </div>
-            <div
-              className={`flex gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 ${
-                isDesktop
-                  ? "shrink-0 justify-end pb-[max(1rem,env(safe-area-inset-bottom))]"
-                  : "sticky bottom-0 z-10 flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-              }`}
-            >
-              {isDesktop ? (
-                <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
-                  Cancelar
-                </button>
-              ) : null}
-              <SubmitButton
-                label={submitLabel}
-                className={isDesktop ? undefined : "min-h-11 w-full justify-center"}
-              />
-            </div>
+            <SheetFooter>
+              <div
+                className={`flex gap-2 bg-[var(--surface)] ${
+                  isDesktop
+                    ? "shrink-0 justify-end border-t border-[var(--border)] px-5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+                    : ""
+                }`}
+              >
+                {isDesktop ? (
+                  <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
+                    Cancelar
+                  </button>
+                ) : null}
+                <SubmitButton
+                  form={isDesktop ? undefined : formId}
+                  label={submitLabel}
+                  className={isDesktop ? undefined : "min-h-11 w-full justify-center"}
+                />
+              </div>
+            </SheetFooter>
           </form>
         )}
     </div>

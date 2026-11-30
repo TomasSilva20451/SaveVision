@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { MonthFilterSelect } from "@/components/transactions/month-filter-select";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { BottomSheet, SheetFooter } from "@/components/ui/bottom-sheet";
 import { secondaryButtonClassName } from "@/components/ui/form-styles";
 
 const fieldClassName =
@@ -40,6 +40,7 @@ export function MobileTransactionFiltersDrawer({
 }) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
+  const formId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -82,7 +83,7 @@ export function MobileTransactionFiltersDrawer({
             </button>
           </div>
         </div>
-        <form method="get" className="px-4 py-4">
+        <form id={formId} method="get" className="px-4 py-4">
           <div className="grid gap-3">
             <label className="grid gap-1 text-sm text-slate-600 dark:text-slate-300">
               Mês
@@ -136,17 +137,19 @@ export function MobileTransactionFiltersDrawer({
             </div>
           </div>
           {showReview ? <input type="hidden" name="review" value="1" /> : null}
-          <div className="sticky bottom-0 z-10 mt-5 flex flex-wrap items-center gap-3 bg-[var(--surface)] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-            <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">
-              Aplicar filtros
-            </button>
-            <Link
-              href="/transacoes"
-              className={`${secondaryButtonClassName} min-h-11 inline-flex flex-1 items-center justify-center`}
-            >
-              Limpar filtros
-            </Link>
-          </div>
+          <SheetFooter>
+            <div className="flex items-center gap-3">
+              <button type="submit" form={formId} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">
+                Aplicar filtros
+              </button>
+              <Link
+                href="/transacoes"
+                className={`${secondaryButtonClassName} min-h-11 inline-flex flex-1 items-center justify-center`}
+              >
+                Limpar filtros
+              </Link>
+            </div>
+          </SheetFooter>
         </form>
         </div>
       </BottomSheet>
