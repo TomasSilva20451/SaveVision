@@ -35,8 +35,8 @@ test.describe("Transações — desktop", () => {
     const panel = page.getByTestId("transactions-desktop-panel");
     await panel.getByPlaceholder("Pesquisar por descrição").fill("movimento-inexistente-e2e");
     await panel.getByRole("button", { name: "Filtrar" }).click();
-    await expect(page.getByText("Nenhum movimento corresponde a estes filtros.")).toBeVisible();
-    await page.getByRole("link", { name: "Limpar filtros" }).click();
+    await expect(panel.getByText("Nenhum movimento corresponde a estes filtros.")).toBeVisible();
+    await panel.getByRole("link", { name: "Limpar filtros" }).click();
     await expect(page).toHaveURL(/\/transacoes$/);
   });
 
