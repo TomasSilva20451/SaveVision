@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useFormStatus } from "react-dom";
 import { createTransferAction } from "@/lib/finance/actions";
 import {
@@ -45,6 +46,7 @@ export function NewTransactionDrawer({
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [suggestionError, setSuggestionError] = useState("");
   const [suggestionPending, setSuggestionPending] = useState(false);
+  const [fabReady, setFabReady] = useState(false);
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const mobileFabRef = useRef<HTMLButtonElement>(null);
@@ -84,6 +86,10 @@ export function NewTransactionDrawer({
   }, [amount, description, mode]);
 
   useEffect(() => {
+    setFabReady(true);
+  }, []);
+
+  useEffect(() => {
     if (!open || mode === "transfer" || description.trim().length < 3 || !amount.trim()) return;
     const timer = window.setTimeout(() => void requestSuggestion(), 900);
     return () => window.clearTimeout(timer);
@@ -112,15 +118,20 @@ export function NewTransactionDrawer({
       >
         + Nova transação
       </button>
-      <button
-        ref={mobileFabRef}
-        type="button"
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-blue-600 text-2xl font-light text-white shadow-lg transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 md:hidden"
-        onClick={() => setOpen(true)}
-        aria-label="Nova transação"
-      >
-        +
-      </button>
+      {fabReady
+        ? createPortal(
+            <button
+              ref={mobileFabRef}
+              type="button"
+              className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-blue-600 text-2xl font-light text-white shadow-lg transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 max-md:bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:hidden"
+              onClick={() => setOpen(true)}
+              aria-label="Nova transação"
+            >
+              +
+            </button>,
+            document.body,
+          )
+        : null}
       <SideDrawer
         open={open}
         onClose={() => {
