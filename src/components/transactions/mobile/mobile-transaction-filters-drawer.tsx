@@ -69,6 +69,7 @@ export function MobileTransactionFiltersDrawer({
             Filtros
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">Período, conta, categoria e tipo</p>
+          <p className="mt-1 text-xs text-slate-400">Desliza a barra em cima para baixo para fechar.</p>
         </div>
         <form method="get" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
           <div className="grid gap-3">
@@ -124,7 +125,7 @@ export function MobileTransactionFiltersDrawer({
             </div>
           </div>
           {showReview ? <input type="hidden" name="review" value="1" /> : null}
-          <div className="mt-5 flex flex-wrap items-center gap-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="mt-5 flex flex-wrap items-center gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">
               Aplicar filtros
             </button>
@@ -134,9 +135,6 @@ export function MobileTransactionFiltersDrawer({
             >
               Limpar filtros
             </Link>
-            <button type="button" className={`${secondaryButtonClassName} min-h-11 w-full`} onClick={() => setOpen(false)}>
-              Fechar
-            </button>
           </div>
         </form>
       </BottomSheet>

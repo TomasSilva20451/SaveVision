@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 import { createTransferAction } from "@/lib/finance/actions";
 import {
@@ -15,16 +15,34 @@ import {
   secondaryButtonClassName,
 } from "@/components/ui/form-styles";
 import { FormReturnTo } from "@/components/ui/form-return-to";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { SideDrawer } from "@/components/ui/side-drawer";
 
 type AccountOption = { id: string; name: string };
 type CategoryOption = { id: string; name: string; nature: "NECESSARY" | "DISCRETIONARY" };
 type Suggestion = Extract<CategorizationActionResult, { ok: true }>["suggestion"];
 
-function SubmitButton({ label }: { label: string }) {
+function useMinWidthMd() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(min-width: 768px)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(min-width: 768px)").matches,
+    () => false,
+  );
+}
+
+function SubmitButton({ label, className }: { label: string; className?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={primaryButtonClassName} disabled={pending} aria-busy={pending}>
+    <button
+      type="submit"
+      className={className ? `${primaryButtonClassName} ${className}` : primaryButtonClassName}
+      disabled={pending}
+      aria-busy={pending}
+    >
       {pending ? "A guardar…" : label}
     </button>
   );
@@ -100,35 +118,37 @@ export function NewTransactionDrawer({
 
   const submitLabel =
     mode === "transfer" ? "Registar transferência" : mode === "income" ? "Registar receita" : "Registar despesa";
+  const isDesktop = useMinWidthMd();
 
-  return (
+  function closeDrawer() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  const drawerShellProps = {
+    open,
+    onClose: closeDrawer,
+    titleId,
+    returnFocusRef: triggerRef,
+  };
+
+  const drawerBody = (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={`${primaryButtonClassName} w-full md:w-auto`}
-        onClick={() => setOpen(true)}
-      >
-        + Nova transação
-      </button>
-      <SideDrawer
-        open={open}
-        onClose={() => {
-          setOpen(false);
-          triggerRef.current?.focus();
-        }}
-        titleId={titleId}
-      >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
-          <div>
+          <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-semibold">
               Nova transação
             </h2>
             <p className="mt-1 text-sm text-slate-500">Regista uma operação financeira.</p>
+            {!isDesktop ? (
+              <p className="mt-1 text-xs text-slate-400">Desliza a barra em cima para baixo para fechar.</p>
+            ) : null}
           </div>
-          <button type="button" className={secondaryButtonClassName} onClick={() => setOpen(false)}>
-            Fechar
-          </button>
+          {isDesktop ? (
+            <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
+              Fechar
+            </button>
+          ) : null}
         </div>
         <div className="flex flex-wrap gap-2 px-5 pt-4">
           {(
@@ -297,15 +317,43 @@ export function NewTransactionDrawer({
                 </>
               ) : null}
             </div>
-            <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <button type="button" className={secondaryButtonClassName} onClick={() => setOpen(false)}>
-                Cancelar
-              </button>
-              <SubmitButton label={submitLabel} />
+            <div
+              className={`flex gap-2 border-t border-[var(--border)] px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${
+                isDesktop ? "justify-end" : "flex-col"
+              }`}
+            >
+              {isDesktop ? (
+                <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
+                  Cancelar
+                </button>
+              ) : null}
+              <SubmitButton
+                label={submitLabel}
+                className={isDesktop ? undefined : "min-h-11 w-full justify-center"}
+              />
             </div>
           </form>
         )}
-      </SideDrawer>
+    </>
+  );
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`${primaryButtonClassName} w-full md:w-auto`}
+        onClick={() => setOpen(true)}
+      >
+        + Nova transação
+      </button>
+      {isDesktop ? (
+        <SideDrawer {...drawerShellProps}>{drawerBody}</SideDrawer>
+      ) : (
+        <BottomSheet {...drawerShellProps} tall>
+          {drawerBody}
+        </BottomSheet>
+      )}
     </>
   );
 }
