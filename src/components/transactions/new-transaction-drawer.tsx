@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useFormStatus } from "react-dom";
 import { createTransferAction } from "@/lib/finance/actions";
@@ -21,6 +21,14 @@ import { SideDrawer } from "@/components/ui/side-drawer";
 type AccountOption = { id: string; name: string };
 type CategoryOption = { id: string; name: string; nature: "NECESSARY" | "DISCRETIONARY" };
 type Suggestion = Extract<CategorizationActionResult, { ok: true }>["suggestion"];
+
+function useIsClient() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -46,7 +54,7 @@ export function NewTransactionDrawer({
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [suggestionError, setSuggestionError] = useState("");
   const [suggestionPending, setSuggestionPending] = useState(false);
-  const [fabReady, setFabReady] = useState(false);
+  const fabReady = useIsClient();
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const mobileFabRef = useRef<HTMLButtonElement>(null);
@@ -84,10 +92,6 @@ export function NewTransactionDrawer({
       setCategoryId(result.suggestion.categoryId);
     }
   }, [amount, description, mode]);
-
-  useEffect(() => {
-    setFabReady(true);
-  }, []);
 
   useEffect(() => {
     if (!open || mode === "transfer" || description.trim().length < 3 || !amount.trim()) return;
