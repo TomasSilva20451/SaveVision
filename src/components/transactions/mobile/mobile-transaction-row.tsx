@@ -48,10 +48,8 @@ export function MobileTransactionRow({ row }: { row: TransactionListRow }) {
           </span>
         </div>
         <p className={`shrink-0 text-right text-sm font-semibold tabular-nums ${tone}`}>
-          <span aria-hidden="true">
-            {signedPrefix}
-            {formatEUR(row.amount)}
-          </span>
+          {signedPrefix}
+          {formatEUR(row.amount)}
         </p>
       </Link>
     </li>

@@ -1,17 +1,25 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Transações — layout e filtros", () => {
+const desktop = { width: 1440, height: 900 } as const;
+const mobile = { width: 390, height: 844 } as const;
+
+test.describe("Transações — desktop", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(desktop);
+  });
+
   test("abre a página com indicadores e gráficos do período", async ({ page }) => {
     await page.goto("/transacoes");
+    const panel = page.getByTestId("transactions-desktop-panel");
     await expect(page.getByRole("heading", { name: "Transações", level: 1 })).toBeVisible();
-    await expect(page.getByText("Entradas", { exact: true }).first()).toBeVisible();
+    await expect(panel.getByText("Entradas", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Entradas e saídas" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Despesas por categoria" })).toBeVisible();
   });
 
   test("filtra o mês atual e um mês passado", async ({ page }) => {
     await page.goto("/transacoes");
-    const month = page.getByLabel("Mês");
+    const month = page.getByTestId("transactions-desktop-panel").getByLabel("Mês");
     await expect(month).toBeVisible();
     await expect(month).toHaveValue(/^\d{4}-\d{2}$/);
     await expect(month.locator("option")).toHaveCount(24);
@@ -24,8 +32,9 @@ test.describe("Transações — layout e filtros", () => {
 
   test("pesquisa sem resultados e limpa filtros", async ({ page }) => {
     await page.goto("/transacoes");
-    await page.getByPlaceholder("Pesquisar por descrição").fill("movimento-inexistente-e2e");
-    await page.getByRole("button", { name: "Filtrar" }).click();
+    const panel = page.getByTestId("transactions-desktop-panel");
+    await panel.getByPlaceholder("Pesquisar por descrição").fill("movimento-inexistente-e2e");
+    await panel.getByRole("button", { name: "Filtrar" }).click();
     await expect(page.getByText("Nenhum movimento corresponde a estes filtros.")).toBeVisible();
     await page.getByRole("link", { name: "Limpar filtros" }).click();
     await expect(page).toHaveURL(/\/transacoes$/);
@@ -57,7 +66,7 @@ test.describe("Transações — layout e filtros", () => {
     await page.goto("/transacoes");
     await page.getByRole("button", { name: "Ocultar montantes" }).click();
 
-    const protectedValues = page.locator("[data-privacy-sensitive]");
+    const protectedValues = page.getByTestId("transactions-desktop-panel").locator("[data-privacy-sensitive]");
     await expect(protectedValues.first()).toBeVisible();
     expect(await protectedValues.count()).toBeGreaterThan(0);
     expect((await protectedValues.allTextContents()).join(" ")).not.toContain("••••");
@@ -67,26 +76,7 @@ test.describe("Transações — layout e filtros", () => {
     await expect(page.locator("[data-privacy-sensitive]")).toHaveCount(0);
   });
 
-  test("mobile mostra lista agrupada e esconde a tabela", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/transacoes");
-    await expect(page.getByTestId("mobile-transactions-list")).toBeVisible();
-    await expect(page.getByTestId("desktop-transactions-table")).toBeHidden();
-    await expect(page.getByPlaceholder("Pesquisar movimentos")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Resultado do período" })).toBeVisible();
-  });
-
-  test("mobile: filtros em bottom sheet e paginação", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/transacoes");
-    await page.getByRole("button", { name: "Filtrar movimentos" }).click();
-    await expect(page.getByRole("heading", { name: "Filtros" })).toBeVisible();
-    await page.getByRole("button", { name: "Fechar" }).click();
-    await expect(page.getByRole("heading", { name: "Filtros" })).toBeHidden();
-  });
-
   test("filtros cabem na página e o drawer abre à direita", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/transacoes");
     const fits = () =>
       page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
@@ -108,5 +98,27 @@ test.describe("Transações — layout e filtros", () => {
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
+  });
+});
+
+test.describe("Transações — mobile", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(mobile);
+  });
+
+  test("mostra lista agrupada e esconde a tabela", async ({ page }) => {
+    await page.goto("/transacoes");
+    await expect(page.getByTestId("mobile-transactions-list")).toBeVisible();
+    await expect(page.getByTestId("desktop-transactions-table")).toBeHidden();
+    await expect(page.getByPlaceholder("Pesquisar movimentos")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Resultado do período" })).toBeVisible();
+  });
+
+  test("filtros em bottom sheet", async ({ page }) => {
+    await page.goto("/transacoes");
+    await page.getByRole("button", { name: "Filtrar movimentos" }).click();
+    await expect(page.getByRole("heading", { name: "Filtros" })).toBeVisible();
+    await page.getByRole("button", { name: "Fechar" }).click();
+    await expect(page.getByRole("heading", { name: "Filtros" })).toBeHidden();
   });
 });

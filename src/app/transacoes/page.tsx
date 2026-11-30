@@ -192,7 +192,7 @@ async function TransacoesContent({ searchParams }: { searchParams: SearchParams 
         <MobileTransactionsCharts>{charts}</MobileTransactionsCharts>
       </div>
 
-      <div className="hidden md:block">
+      <div className="hidden md:block" data-testid="transactions-desktop-panel">
         <TransactionsFilters
           period={data.period}
           months={months}
