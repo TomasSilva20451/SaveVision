@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm exec prisma migrate deploy && pnpm build",
+  "buildCommand": "node scripts/vercel-build.mjs",
   "regions": ["cdg1"],
   "env": {
     "FINTWIN_CLAMAV_ENABLED": "0",

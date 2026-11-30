@@ -63,6 +63,7 @@ DATABASE_URL="postgresql://…?sslmode=require" \
 | `DATABASE_URL e DATABASE_URL_FILE não podem…` | URL inline + caminhos Docker no mesmo env | Usa **Método A** ou actualiza o repo (`deploy-database.mjs` preferir inline) |
 | Migração OK local mas app antiga | Só migraste uma base; Vercel usa outra URL | Copia `DATABASE_URL` **de Production** no Vercel, não de Preview/local |
 | Build Vercel falha em `migrate deploy` | IP/firewall Neon | Neon → allow all; confirma `sslmode=require` |
+| `P1002` / `pg_advisory_lock` timeout | `DATABASE_URL` no build aponta ao **pooler** Neon (`-pooler` no host) | O build usa ligação **directa** (script `vercel-build.mjs`). Opcional: `DIRECT_DATABASE_URL` no Vercel (Production, Build) = string Neon **sem** pooler. Evita dois deploys em simultâneo. |
 
 Depois das migrações: `vercel --prod` ou push para `main` (se Git ligado).
 
