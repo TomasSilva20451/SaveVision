@@ -117,8 +117,75 @@ test.describe("Transações — mobile", () => {
   test("filtros em bottom sheet", async ({ page }) => {
     await page.goto("/transacoes");
     await page.getByRole("button", { name: "Filtrar movimentos" }).click();
-    await expect(page.getByRole("heading", { name: "Filtros" })).toBeVisible();
+    const sheet = page.getByTestId("bottom-sheet");
+    await expect(sheet.getByRole("heading", { name: "Filtros" })).toBeVisible();
     await page.getByRole("button", { name: "Fechar" }).click();
-    await expect(page.getByRole("heading", { name: "Filtros" })).toBeHidden();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("button", { name: "Filtrar movimentos" })).toBeFocused();
+  });
+
+  test("filtros e nova transação fazem scroll até às ações", async ({ page }) => {
+    await page.goto("/transacoes");
+    await page.getByRole("button", { name: "Filtrar movimentos" }).click();
+    const sheet = page.getByTestId("bottom-sheet");
+    const scroller = page.getByTestId("bottom-sheet-scroller");
+    const filterScroll = await scroller.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+      return { scrollHeight: element.scrollHeight, clientHeight: element.clientHeight, scrollTop: element.scrollTop };
+    });
+    if (filterScroll.scrollHeight > filterScroll.clientHeight) {
+      expect(filterScroll.scrollTop).toBeGreaterThan(0);
+    }
+    await expect(sheet.getByRole("button", { name: "Aplicar filtros" })).toBeVisible();
+    await expect(sheet.getByRole("link", { name: "Limpar filtros" })).toBeVisible();
+    await sheet.getByRole("button", { name: "Fechar" }).click();
+
+    await page.getByRole("button", { name: "Nova transação" }).click();
+    const transactionSheet = page.getByTestId("bottom-sheet");
+    const transactionScroll = await page.getByTestId("bottom-sheet-scroller").evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+      return { scrollHeight: element.scrollHeight, clientHeight: element.clientHeight, scrollTop: element.scrollTop };
+    });
+    if (transactionScroll.scrollHeight > transactionScroll.clientHeight) {
+      expect(transactionScroll.scrollTop).toBeGreaterThan(0);
+    }
+    const submit = transactionSheet.getByRole("button", { name: "Registar despesa" });
+    await expect(submit).toBeVisible();
+    await submit.click();
+    await expect(transactionSheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(transactionSheet).toBeHidden();
+    await expect(page.getByRole("button", { name: "Nova transação" })).toBeFocused();
+  });
+
+  test("o painel completo acompanha o arrasto e um gesto curto não fecha", async ({ page }) => {
+    await page.goto("/transacoes");
+    await page.getByRole("button", { name: "Filtrar movimentos" }).click();
+    const sheet = page.getByTestId("bottom-sheet");
+    const grab = sheet.locator(".bottom-sheet-grab");
+    const box = await grab.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box!.x + 12, box!.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + 12, box!.y + 36, { steps: 4 });
+    const shortDrag = await sheet.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).getPropertyValue("--sheet-translate-y")),
+    );
+    expect(shortDrag).toBeGreaterThan(8);
+    await page.mouse.up();
+    await expect(sheet).toBeVisible();
+    await expect
+      .poll(() => sheet.evaluate((element) => getComputedStyle(element).getPropertyValue("--sheet-translate-y").trim()))
+      .toBe("0px");
+
+    await page.mouse.move(box!.x + 12, box!.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + 12, box!.y + 160, { steps: 8 });
+    const longDrag = await sheet.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).getPropertyValue("--sheet-translate-y")),
+    );
+    expect(longDrag).toBeGreaterThan(88);
+    await page.mouse.up();
+    await expect(sheet).toBeHidden();
   });
 });

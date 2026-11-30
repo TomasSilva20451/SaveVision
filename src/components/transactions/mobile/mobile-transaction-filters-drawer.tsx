@@ -64,15 +64,14 @@ export function MobileTransactionFiltersDrawer({
         ) : null}
       </button>
       <BottomSheet open={open} onClose={() => setOpen(false)} titleId={titleId} returnFocusRef={triggerRef}>
-        <div className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <div className="border-b border-[var(--border)] pb-3">
+        <div>
+        <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
           <h2 id={titleId} className="text-base font-semibold text-slate-900 dark:text-slate-50">
             Filtros
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">Período, conta, categoria e tipo</p>
-          <p className="mt-1 text-xs text-slate-400">Com a lista no topo, desliza para baixo para fechar.</p>
         </div>
-        <form method="get" className="py-4">
+        <form method="get" className="px-4 py-4">
           <div className="grid gap-3">
             <label className="grid gap-1 text-sm text-slate-600 dark:text-slate-300">
               Mês
@@ -126,7 +125,7 @@ export function MobileTransactionFiltersDrawer({
             </div>
           </div>
           {showReview ? <input type="hidden" name="review" value="1" /> : null}
-          <div className="mt-5 flex flex-wrap items-center gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className="sticky bottom-0 z-10 mt-5 flex flex-wrap items-center gap-3 bg-[var(--surface)] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
             <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">
               Aplicar filtros
             </button>

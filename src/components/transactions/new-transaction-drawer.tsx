@@ -133,24 +133,28 @@ export function NewTransactionDrawer({
   };
 
   const drawerBody = (
-    <div className={isDesktop ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "pb-[max(1.5rem,env(safe-area-inset-bottom))]"}>
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
+    <div className={isDesktop ? "flex h-full min-h-0 flex-1 flex-col overflow-hidden" : undefined}>
+        <div className={isDesktop ? undefined : "sticky top-0 z-10 bg-[var(--surface)]"}>
+        <div
+          className={
+            isDesktop
+              ? "flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4"
+              : "px-5 pb-3 pt-4"
+          }
+        >
           <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-semibold">
               Nova transação
             </h2>
             <p className="mt-1 text-sm text-slate-500">Regista uma operação financeira.</p>
-            {!isDesktop ? (
-              <p className="mt-1 text-xs text-slate-400">Com o formulário no topo, desliza para baixo para fechar.</p>
-            ) : null}
           </div>
           {isDesktop ? (
-            <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
+            <button type="button" className={`${secondaryButtonClassName} min-h-11`} onClick={closeDrawer}>
               Fechar
             </button>
           ) : null}
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2 px-5 pt-4">
+        <div className="flex shrink-0 flex-wrap gap-2 px-5 pb-3 pt-4">
           {(
             [
               ["expense", "Despesa"],
@@ -161,12 +165,13 @@ export function NewTransactionDrawer({
             <button
               key={value}
               type="button"
-              className={mode === value ? primaryButtonClassName : secondaryButtonClassName}
+              className={`${mode === value ? primaryButtonClassName : secondaryButtonClassName} min-h-11`}
               onClick={() => selectMode(value)}
             >
               {label}
             </button>
           ))}
+        </div>
         </div>
         {mode === "transfer" && accounts.length < 2 ? (
           <p className="px-5 py-6 text-sm text-slate-600">São necessárias pelo menos duas contas.</p>
@@ -324,8 +329,10 @@ export function NewTransactionDrawer({
               ) : null}
             </div>
             <div
-              className={`flex gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4 ${
-                isDesktop ? "shrink-0 justify-end pb-[max(1rem,env(safe-area-inset-bottom))]" : "flex-col"
+              className={`flex gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 ${
+                isDesktop
+                  ? "shrink-0 justify-end pb-[max(1rem,env(safe-area-inset-bottom))]"
+                  : "sticky bottom-0 z-10 flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))]"
               }`}
             >
               {isDesktop ? (
