@@ -675,7 +675,11 @@ dialog.side-drawer::backdrop {
   background: rgb(15 23 42 / 0.45);
 }
 
-dialog.bottom-sheet {
+dialog.bottom-sheet:not([open]) {
+  display: none;
+}
+
+dialog.bottom-sheet[open] {
   position: fixed;
   inset: auto 0 0 0;
   margin: 0;
@@ -695,7 +699,7 @@ dialog.bottom-sheet {
   max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3.5rem));
 }
 
-dialog.bottom-sheet.bottom-sheet-tall {
+dialog.bottom-sheet.bottom-sheet-tall[open] {
   height: min(92dvh, calc(100dvh - env(safe-area-inset-bottom, 0px) - 2.75rem));
   max-height: min(92dvh, calc(100dvh - env(safe-area-inset-bottom, 0px) - 2.75rem));
 }
