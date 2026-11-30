@@ -20,7 +20,7 @@ export function MobileTransactionsList({
     <div
       id="transactions-list-top"
       data-testid="mobile-transactions-list"
-      className="mt-5 min-w-0 space-y-5 pb-[calc(13rem+env(safe-area-inset-bottom))]"
+      className="mt-5 min-w-0 space-y-5 pb-[calc(5rem+env(safe-area-inset-bottom))]"
     >
       <ScrollToTransactionsTop page={page} />
       {rows.length === 0 ? (

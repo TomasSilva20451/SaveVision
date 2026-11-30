@@ -146,8 +146,10 @@ async function TransacoesContent({ searchParams }: { searchParams: SearchParams 
           <p className="mt-0.5 text-sm text-slate-500">Todas as tuas movimentações financeiras num só lugar.</p>
         </div>
       }
-      headerActions={<NewTransactionDrawer accounts={data.accounts} categories={data.categories} />}
     >
+      <div className="mb-4 flex md:justify-end">
+        <NewTransactionDrawer accounts={data.accounts} categories={data.categories} />
+      </div>
       <p className="mb-4 text-xs text-slate-500">
         Indicadores, gráficos e lista usam o mesmo período e os mesmos filtros. As transferências não entram nas
         entradas nem nas saídas económicas.{" "}

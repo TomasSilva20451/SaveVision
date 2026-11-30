@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { createTransferAction } from "@/lib/finance/actions";
 import {
@@ -21,14 +20,6 @@ import { SideDrawer } from "@/components/ui/side-drawer";
 type AccountOption = { id: string; name: string };
 type CategoryOption = { id: string; name: string; nature: "NECESSARY" | "DISCRETIONARY" };
 type Suggestion = Extract<CategorizationActionResult, { ok: true }>["suggestion"];
-
-function useIsClient() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-}
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -54,10 +45,8 @@ export function NewTransactionDrawer({
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [suggestionError, setSuggestionError] = useState("");
   const [suggestionPending, setSuggestionPending] = useState(false);
-  const fabReady = useIsClient();
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const mobileFabRef = useRef<HTMLButtonElement>(null);
   const requestSequence = useRef(0);
   const lastFingerprint = useRef("");
 
@@ -117,31 +106,16 @@ export function NewTransactionDrawer({
       <button
         ref={triggerRef}
         type="button"
-        className={`${primaryButtonClassName} !hidden md:!inline-flex`}
+        className={`${primaryButtonClassName} w-full md:w-auto`}
         onClick={() => setOpen(true)}
       >
         + Nova transação
       </button>
-      {fabReady
-        ? createPortal(
-            <button
-              ref={mobileFabRef}
-              type="button"
-              className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-blue-600 text-2xl font-light text-white shadow-lg transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 max-md:bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:hidden"
-              onClick={() => setOpen(true)}
-              aria-label="Nova transação"
-            >
-              +
-            </button>,
-            document.body,
-          )
-        : null}
       <SideDrawer
         open={open}
         onClose={() => {
           setOpen(false);
-          const prefersDesktop = window.matchMedia("(min-width: 768px)").matches;
-          (prefersDesktop ? triggerRef.current : mobileFabRef.current)?.focus();
+          triggerRef.current?.focus();
         }}
         titleId={titleId}
       >
