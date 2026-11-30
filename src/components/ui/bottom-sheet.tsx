@@ -69,13 +69,11 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall, chil
     finishDrag(event.clientY);
   }
 
-  const maxHeightClass = tall ? "max-h-[min(92dvh,100%)]" : "max-h-[min(85dvh,100%)]";
-
   return (
     <dialog
       ref={dialogRef}
       role="dialog"
-      className="bottom-sheet"
+      className={tall ? "bottom-sheet bottom-sheet-tall" : "bottom-sheet"}
       aria-modal="true"
       aria-labelledby={titleId}
       onClose={() => {
@@ -88,7 +86,7 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall, chil
       }}
     >
       <div
-        className={`flex ${maxHeightClass} min-h-0 flex-col ${dragOffset > 0 ? "" : "transition-transform duration-200"}`}
+        className={`flex h-full min-h-0 w-full flex-col ${dragOffset > 0 ? "" : "transition-transform duration-200"}`}
         style={open && dragOffset > 0 ? { transform: `translateY(${dragOffset}px)` } : undefined}
       >
         <div
@@ -101,7 +99,7 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall, chil
           <span className="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden />
           <span className="sr-only">Desliza para baixo para fechar</span>
         </div>
-        {children}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
       </div>
     </dialog>
   );

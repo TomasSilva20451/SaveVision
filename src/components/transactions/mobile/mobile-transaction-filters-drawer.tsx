@@ -64,14 +64,15 @@ export function MobileTransactionFiltersDrawer({
         ) : null}
       </button>
       <BottomSheet open={open} onClose={() => setOpen(false)} titleId={titleId} returnFocusRef={triggerRef}>
-        <div className="border-b border-[var(--border)] px-4 py-3">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="shrink-0 border-b border-[var(--border)] px-4 py-3">
           <h2 id={titleId} className="text-base font-semibold text-slate-900 dark:text-slate-50">
             Filtros
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">Período, conta, categoria e tipo</p>
           <p className="mt-1 text-xs text-slate-400">Desliza a barra em cima para baixo para fechar.</p>
         </div>
-        <form method="get" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
+        <form method="get" className="bottom-sheet-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
           <div className="grid gap-3">
             <label className="grid gap-1 text-sm text-slate-600 dark:text-slate-300">
               Mês
@@ -137,6 +138,7 @@ export function MobileTransactionFiltersDrawer({
             </Link>
           </div>
         </form>
+        </div>
       </BottomSheet>
     </>
   );

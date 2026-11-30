@@ -133,8 +133,8 @@ export function NewTransactionDrawer({
   };
 
   const drawerBody = (
-    <>
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
           <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-semibold">
               Nova transação
@@ -150,7 +150,7 @@ export function NewTransactionDrawer({
             </button>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-2 px-5 pt-4">
+        <div className="flex shrink-0 flex-wrap gap-2 px-5 pt-4">
           {(
             [
               ["expense", "Despesa"],
@@ -178,7 +178,11 @@ export function NewTransactionDrawer({
             className="flex min-h-0 flex-1 flex-col"
           >
             <FormReturnTo to="/transacoes" />
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div
+              className={`flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 ${
+                isDesktop ? "pb-[max(1.25rem,env(safe-area-inset-bottom))]" : "bottom-sheet-scroll pb-4"
+              }`}
+            >
               {mode === "transfer" ? (
                 <>
                   <label className={labelClassName}>
@@ -318,7 +322,7 @@ export function NewTransactionDrawer({
               ) : null}
             </div>
             <div
-              className={`flex gap-2 border-t border-[var(--border)] px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${
+              className={`flex shrink-0 gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${
                 isDesktop ? "justify-end" : "flex-col"
               }`}
             >
@@ -334,7 +338,7 @@ export function NewTransactionDrawer({
             </div>
           </form>
         )}
-    </>
+    </div>
   );
 
   return (
