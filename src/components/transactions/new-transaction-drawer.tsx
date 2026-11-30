@@ -139,7 +139,7 @@ export function NewTransactionDrawer({
           className={
             isDesktop
               ? "flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4"
-              : "px-5 pb-3 pt-4"
+              : "flex items-start justify-between gap-3 px-5 pb-3 pt-1"
           }
         >
           <div className="min-w-0">
@@ -148,11 +148,9 @@ export function NewTransactionDrawer({
             </h2>
             <p className="mt-1 text-sm text-slate-500">Regista uma operação financeira.</p>
           </div>
-          {isDesktop ? (
-            <button type="button" className={`${secondaryButtonClassName} min-h-11`} onClick={closeDrawer}>
-              Fechar
-            </button>
-          ) : null}
+          <button type="button" className={`${secondaryButtonClassName} min-h-11 shrink-0`} onClick={closeDrawer}>
+            Fechar
+          </button>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2 px-5 pb-3 pt-4">
           {(

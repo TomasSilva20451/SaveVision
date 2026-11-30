@@ -119,7 +119,7 @@ test.describe("Transações — mobile", () => {
     await page.getByRole("button", { name: "Filtrar movimentos" }).click();
     const sheet = page.getByTestId("bottom-sheet");
     await expect(sheet.getByRole("heading", { name: "Filtros" })).toBeVisible();
-    await page.getByRole("button", { name: "Fechar" }).click();
+    await sheet.getByRole("button", { name: "Fechar" }).click();
     await expect(sheet).toBeHidden();
     await expect(page.getByRole("button", { name: "Filtrar movimentos" })).toBeFocused();
   });
@@ -168,22 +168,22 @@ test.describe("Transações — mobile", () => {
     await page.mouse.move(box!.x + 12, box!.y + 12);
     await page.mouse.down();
     await page.mouse.move(box!.x + 12, box!.y + 36, { steps: 4 });
-    const shortDrag = await sheet.evaluate((element) =>
-      Number.parseFloat(getComputedStyle(element).getPropertyValue("--sheet-translate-y")),
-    );
+    const panel = page.getByTestId("bottom-sheet-panel");
+    const readPanelY = () =>
+      panel.evaluate((element) => {
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+        return matrix.m42;
+      });
+    const shortDrag = await readPanelY();
     expect(shortDrag).toBeGreaterThan(8);
     await page.mouse.up();
     await expect(sheet).toBeVisible();
-    await expect
-      .poll(() => sheet.evaluate((element) => getComputedStyle(element).getPropertyValue("--sheet-translate-y").trim()))
-      .toBe("0px");
+    await expect.poll(readPanelY).toBe(0);
 
     await page.mouse.move(box!.x + 12, box!.y + 12);
     await page.mouse.down();
     await page.mouse.move(box!.x + 12, box!.y + 160, { steps: 8 });
-    const longDrag = await sheet.evaluate((element) =>
-      Number.parseFloat(getComputedStyle(element).getPropertyValue("--sheet-translate-y")),
-    );
+    const longDrag = await readPanelY();
     expect(longDrag).toBeGreaterThan(88);
     await page.mouse.up();
     await expect(sheet).toBeHidden();

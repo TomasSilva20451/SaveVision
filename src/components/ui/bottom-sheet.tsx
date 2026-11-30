@@ -27,13 +27,14 @@ type Tracking = {
   startTime: number;
   scrollTop: number;
   phase: SheetGesturePhase;
+  captured: boolean;
 };
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function fitSheetToVisibleViewport(dialog: HTMLDialogElement, tall: boolean) {
+function fitSheetToVisibleViewport(dialog: HTMLDialogElement, panel: HTMLElement, tall: boolean) {
   const viewport = window.visualViewport;
   const visibleHeight = viewport?.height ?? window.innerHeight;
   const offsetTop = viewport?.offsetTop ?? 0;
@@ -43,10 +44,18 @@ function fitSheetToVisibleViewport(dialog: HTMLDialogElement, tall: boolean) {
   dialog.style.bottom = `${Math.round(obscuredBottom)}px`;
   dialog.style.height = `${height}px`;
   dialog.style.maxHeight = `${height}px`;
+  panel.style.height = `${height}px`;
+}
+
+function clearPanelMotion(panel: HTMLElement) {
+  panel.style.transition = "none";
+  panel.style.transform = "translate3d(0, 0, 0)";
+  delete panel.dataset.sheetMotion;
 }
 
 export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = false, children }: BottomSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const grabRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -58,10 +67,10 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
+    const panel = panelRef.current;
+    if (!dialog || !panel) return;
     if (open) {
-      dialog.style.setProperty("--sheet-translate-y", "0px");
-      delete dialog.dataset.sheetMotion;
+      clearPanelMotion(panel);
       if (!dialog.open) dialog.showModal();
       return;
     }
@@ -80,9 +89,10 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
   useEffect(() => {
     if (!open) return;
     const dialog = dialogRef.current;
+    const panel = panelRef.current;
     const scroller = scrollerRef.current;
     const grab = grabRef.current;
-    if (!dialog || !scroller || !grab) return;
+    if (!dialog || !panel || !scroller || !grab) return;
 
     let tracking: Tracking | null = null;
     let raf = 0;
@@ -97,51 +107,65 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
       if (raf) return;
       raf = window.requestAnimationFrame(() => {
         raf = 0;
-        dialog.style.setProperty("--sheet-translate-y", `${pendingY}px`);
+        panel.style.transition = "none";
+        panel.style.transform = `translate3d(0, ${pendingY}px, 0)`;
+        panel.dataset.sheetMotion = "drag";
       });
     };
 
     const finishClose = () => {
       window.clearTimeout(settleTimer);
+      clearPanelMotion(panel);
       onCloseRef.current();
     };
 
     const animateTo = (y: number, after?: () => void) => {
       const duration = sheetSettleMs(reducedMotion());
-      dialog.dataset.sheetMotion = duration === 0 ? "instant" : "settle";
-      dialog.style.setProperty("--sheet-translate-y", `${y}px`);
+      panel.dataset.sheetMotion = duration === 0 ? "instant" : "settle";
+      if (duration === 0) {
+        panel.style.transition = "none";
+      } else {
+        panel.style.transition = `transform ${duration}ms cubic-bezier(0.32, 0.72, 0, 1)`;
+      }
+      panel.style.transform = `translate3d(0, ${y}px, 0)`;
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(() => after?.(), duration);
+    };
+
+    const releaseCapture = () => {
+      if (!tracking?.captured) return;
+      const id = tracking.pointerId;
+      for (const element of [grab, scroller]) {
+        try {
+          if (element.hasPointerCapture(id)) element.releasePointerCapture(id);
+        } catch {
+          // já libertado
+        }
+      }
+      tracking.captured = false;
     };
 
     const animateClose = () => {
       if (closing) return;
       closing = true;
       dragging = false;
+      releaseCapture();
       tracking = null;
-      const distance = dialog.getBoundingClientRect().height + 32;
+      const distance = panel.getBoundingClientRect().height + 48;
       animateTo(distance, finishClose);
     };
     closeRef.current = animateClose;
 
     const settleBack = () => {
       dragging = false;
+      releaseCapture();
       animateTo(0);
     };
 
     const begin = (fromHandle: boolean, id: number, x: number, y: number, target: EventTarget | null) => {
       if (closing) return;
-      if (!fromHandle && isSheetFormControl(target)) {
-        tracking = {
-          pointerId: id,
-          fromHandle,
-          startX: x,
-          startY: y,
-          startTime: performance.now(),
-          scrollTop: scroller.scrollTop,
-          phase: "ignore",
-        };
-        return;
+      if (!fromHandle) {
+        if (isSheetFormControl(target) || scroller.scrollTop > 0) return;
       }
       tracking = {
         pointerId: id,
@@ -150,28 +174,34 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
         startY: y,
         startTime: performance.now(),
         scrollTop: scroller.scrollTop,
-        phase: "undecided",
+        phase: fromHandle ? "dismiss" : "undecided",
+        captured: false,
       };
     };
 
-    const move = (id: number, x: number, y: number, event: Event) => {
+    const move = (id: number, x: number, y: number, event: PointerEvent) => {
       if (!tracking || tracking.pointerId !== id || closing) return;
       const deltaY = y - tracking.startY;
       const deltaX = x - tracking.startX;
+      const liveScrollTop = scroller.scrollTop;
       const phase = nextSheetGesturePhase({
         phase: tracking.phase,
         fromHandle: tracking.fromHandle,
         formControl: false,
-        scrollTop: tracking.scrollTop,
+        scrollTop: tracking.fromHandle ? tracking.scrollTop : liveScrollTop,
         deltaY,
         deltaX,
       });
       tracking.phase = phase;
       if (phase !== "dismiss") return;
-      if (event.cancelable) event.preventDefault();
+      if (!tracking.captured) {
+        const captureTarget = tracking.fromHandle ? grab : scroller;
+        captureTarget.setPointerCapture(id);
+        tracking.captured = true;
+      }
+      event.preventDefault();
       dragging = true;
-      dialog.dataset.sheetMotion = "drag";
-      if (tracking.scrollTop <= 0) scroller.scrollTop = 0;
+      if (liveScrollTop <= 0) scroller.scrollTop = 0;
       writeOffset(sheetDragOffset(deltaY));
     };
 
@@ -179,6 +209,7 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
       if (!tracking || tracking.pointerId !== id) return;
       const current = tracking;
       tracking = null;
+      releaseCapture();
       if (current.phase !== "dismiss") {
         dragging = false;
         return;
@@ -190,42 +221,18 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
     };
 
     const onGrabPointerDown = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      if (event.button !== 0) return;
       begin(true, event.pointerId, event.clientX, event.clientY, event.target);
+      if (!tracking) return;
+      grab.setPointerCapture(event.pointerId);
+      tracking.captured = true;
     };
-    const onScrollPointerDown = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const onContentPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
       begin(false, event.pointerId, event.clientX, event.clientY, event.target);
     };
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      move(event.pointerId, event.clientX, event.clientY, event);
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      end(event.pointerId, event.clientY);
-    };
-
-    const onGrabTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) return;
-      const touch = event.touches[0];
-      begin(true, touch.identifier, touch.clientX, touch.clientY, event.target);
-    };
-    const onScrollTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) return;
-      const touch = event.touches[0];
-      begin(false, touch.identifier, touch.clientX, touch.clientY, event.target);
-    };
-    const onTouchMove = (event: TouchEvent) => {
-      if (event.touches.length !== 1) return;
-      const touch = event.touches[0];
-      move(touch.identifier, touch.clientX, touch.clientY, event);
-    };
-    const onTouchEnd = (event: TouchEvent) => {
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-      end(touch.identifier, touch.clientY);
-    };
+    const onPointerMove = (event: PointerEvent) => move(event.pointerId, event.clientX, event.clientY, event);
+    const onPointerUp = (event: PointerEvent) => end(event.pointerId, event.clientY);
 
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
@@ -240,7 +247,7 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
       fitFrame = window.requestAnimationFrame(() => {
         fitFrame = 0;
         if (dragging || closing) return;
-        fitSheetToVisibleViewport(dialog, tall);
+        fitSheetToVisibleViewport(dialog, panel, tall);
       });
     };
 
@@ -249,18 +256,10 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
     viewport?.addEventListener("resize", scheduleFit);
     viewport?.addEventListener("scroll", scheduleFit);
     grab.addEventListener("pointerdown", onGrabPointerDown);
-    scroller.addEventListener("pointerdown", onScrollPointerDown);
+    scroller.addEventListener("pointerdown", onContentPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
-    grab.addEventListener("touchstart", onGrabTouchStart, { passive: true });
-    scroller.addEventListener("touchstart", onScrollTouchStart, { passive: true });
-    grab.addEventListener("touchmove", onTouchMove, { passive: false });
-    scroller.addEventListener("touchmove", onTouchMove, { passive: false });
-    grab.addEventListener("touchend", onTouchEnd);
-    scroller.addEventListener("touchend", onTouchEnd);
-    grab.addEventListener("touchcancel", onTouchEnd);
-    scroller.addEventListener("touchcancel", onTouchEnd);
     scroller.addEventListener("focusin", onFocusIn);
 
     return () => {
@@ -268,21 +267,14 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
       window.cancelAnimationFrame(raf);
       window.cancelAnimationFrame(fitFrame);
       window.clearTimeout(settleTimer);
+      releaseCapture();
       viewport?.removeEventListener("resize", scheduleFit);
       viewport?.removeEventListener("scroll", scheduleFit);
       grab.removeEventListener("pointerdown", onGrabPointerDown);
-      scroller.removeEventListener("pointerdown", onScrollPointerDown);
+      scroller.removeEventListener("pointerdown", onContentPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
-      grab.removeEventListener("touchstart", onGrabTouchStart);
-      scroller.removeEventListener("touchstart", onScrollTouchStart);
-      grab.removeEventListener("touchmove", onTouchMove);
-      scroller.removeEventListener("touchmove", onTouchMove);
-      grab.removeEventListener("touchend", onTouchEnd);
-      scroller.removeEventListener("touchend", onTouchEnd);
-      grab.removeEventListener("touchcancel", onTouchEnd);
-      scroller.removeEventListener("touchcancel", onTouchEnd);
       scroller.removeEventListener("focusin", onFocusIn);
     };
   }, [open, tall]);
@@ -304,18 +296,14 @@ export function BottomSheet({ open, onClose, titleId, returnFocusRef, tall = fal
         closeRef.current();
       }}
     >
-      <div className="flex h-full min-h-0 w-full flex-col">
-        <div className="relative flex h-11 shrink-0 items-center justify-center border-b border-[var(--border)]">
-          <div ref={grabRef} className="bottom-sheet-grab absolute inset-y-0 left-0 right-14" aria-hidden="true" />
-          <span className="pointer-events-none h-1.5 w-12 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden />
-          <button
-            type="button"
-            className="absolute right-1 grid h-11 min-h-11 w-11 min-w-11 place-items-center rounded-xl text-xl text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-200 dark:hover:bg-slate-800"
-            aria-label="Fechar"
-            onClick={() => closeRef.current()}
-          >
-            <span aria-hidden>×</span>
-          </button>
+      <div ref={panelRef} className="bottom-sheet-panel" data-testid="bottom-sheet-panel">
+        <div
+          ref={grabRef}
+          className="bottom-sheet-grab relative flex h-12 shrink-0 items-center justify-center"
+          role="presentation"
+        >
+          <span className="h-1.5 w-12 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden />
+          <span className="sr-only">Desliza para baixo para fechar</span>
         </div>
         <div ref={scrollerRef} className="bottom-sheet-body" data-testid="bottom-sheet-scroller">
           {children}
