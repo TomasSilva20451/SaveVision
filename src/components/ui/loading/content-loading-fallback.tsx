@@ -68,7 +68,54 @@ function ShapeBody({ shape }: { shape: ContentLoadingShape }) {
     case "accounts":
       return <><KpiSkeletonGrid count={3} /><ChartSkeleton className="h-64" /><TableSkeleton rows={6} cols={5} /></>;
     case "transactions":
-      return <><Skeleton className="h-3 w-[34rem] max-w-[90%]" /><KpiSkeletonGrid /><div className="grid min-w-0 gap-5 lg:grid-cols-5"><ChartSkeleton className="h-[22rem] lg:col-span-3" /><ChartSkeleton className="h-[22rem] lg:col-span-2" variant="donut" shimmerDelayMs={230} /></div><Surface><FilterSkeleton /></Surface><TableSkeleton rows={10} cols={5} /></>;
+      return (
+        <>
+          <div className="space-y-4 md:hidden" data-testid="transactions-mobile-skeleton">
+            <Surface className="p-4">
+              <Skeleton className="h-3 w-40" />
+              <Skeleton className="mt-3 h-9 w-48" />
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                <Skeleton className="h-10 w-full rounded-lg" />
+                <Skeleton className="h-10 w-full rounded-lg" />
+                <Skeleton className="h-10 w-full rounded-lg" />
+              </div>
+            </Surface>
+            <p className="mt-4 flex gap-2">
+              <Skeleton className="h-11 min-h-11 flex-1 rounded-full" />
+              <Skeleton className="h-11 w-11 shrink-0 rounded-full" />
+            </p>
+            {Array.from({ length: 2 }, (_, group) => (
+              <div key={group}>
+                <Skeleton className="mb-2 h-4 w-28" />
+                <Surface className="p-3" delay={group === 1 ? 200 : 120}>
+                  {Array.from({ length: 3 }, (_, row) => (
+                    <div key={row} className="mb-3 flex items-center gap-3 last:mb-0">
+                      <Skeleton className="h-11 w-11 shrink-0 rounded-full" />
+                      <div className="min-w-0 flex-1">
+                        <Skeleton className="h-3 w-full" />
+                        <Skeleton className="mt-2 h-3 w-4/5" />
+                      </div>
+                      <Skeleton className="h-4 w-16 shrink-0" />
+                    </div>
+                  ))}
+                </Surface>
+              </div>
+            ))}
+          </div>
+          <div className="hidden space-y-4 md:block">
+            <Skeleton className="h-3 w-[34rem] max-w-[90%]" />
+            <KpiSkeletonGrid />
+            <div className="grid min-w-0 gap-5 lg:grid-cols-5">
+              <ChartSkeleton className="h-[22rem] lg:col-span-3" />
+              <ChartSkeleton className="h-[22rem] lg:col-span-2" variant="donut" shimmerDelayMs={230} />
+            </div>
+            <Surface>
+              <FilterSkeleton />
+            </Surface>
+            <TableSkeleton rows={10} cols={5} />
+          </div>
+        </>
+      );
     case "expenses":
       return <><KpiSkeletonGrid /><Surface><Skeleton className="h-3 w-80 max-w-full" /><div className="mt-4 flex justify-end gap-2"><Skeleton className="h-10 w-36 rounded-xl" /><Skeleton className="h-10 w-36 rounded-xl" /></div></Surface><div className="grid min-w-0 gap-5 lg:grid-cols-5"><ChartSkeleton className="h-72 lg:col-span-3" /><ChartSkeleton className="h-72 lg:col-span-2" variant="donut" shimmerDelayMs={230} /></div><TableSkeleton rows={10} cols={5} /></>;
     case "income":

@@ -26,6 +26,13 @@ const civilDateDisplayFormatter = new Intl.DateTimeFormat(appConfig.locale, {
   dateStyle: "long",
 });
 
+const civilTimeFormatter = new Intl.DateTimeFormat(appConfig.locale, {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 const zonedPartsFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
   hourCycle: "h23",
@@ -138,6 +145,10 @@ export function formatCivilDate(date: CivilDate): string {
   return civilDateDisplayFormatter.format(
     zonedDateTimeToInstant(date, { hour: 12, minute: 0, second: 0 }),
   );
+}
+
+export function formatCivilTimeFromInstant(instant: Date): string {
+  return civilTimeFormatter.format(instant);
 }
 
 export function isInstantInCivilMonth(

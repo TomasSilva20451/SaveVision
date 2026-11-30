@@ -47,6 +47,7 @@ export function NewTransactionDrawer({
   const [suggestionPending, setSuggestionPending] = useState(false);
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const mobileFabRef = useRef<HTMLButtonElement>(null);
   const requestSequence = useRef(0);
   const lastFingerprint = useRef("");
 
@@ -106,12 +107,29 @@ export function NewTransactionDrawer({
       <button
         ref={triggerRef}
         type="button"
-        className={primaryButtonClassName}
+        className={`${primaryButtonClassName} !hidden md:!inline-flex`}
         onClick={() => setOpen(true)}
       >
         + Nova transação
       </button>
-      <SideDrawer open={open} onClose={() => setOpen(false)} titleId={titleId} returnFocusRef={triggerRef}>
+      <button
+        ref={mobileFabRef}
+        type="button"
+        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-blue-600 text-2xl font-light text-white shadow-lg transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 md:hidden"
+        onClick={() => setOpen(true)}
+        aria-label="Nova transação"
+      >
+        +
+      </button>
+      <SideDrawer
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          const prefersDesktop = window.matchMedia("(min-width: 768px)").matches;
+          (prefersDesktop ? triggerRef.current : mobileFabRef.current)?.focus();
+        }}
+        titleId={titleId}
+      >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
           <div>
             <h2 id={titleId} className="text-lg font-semibold">

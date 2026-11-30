@@ -67,6 +67,24 @@ test.describe("Transações — layout e filtros", () => {
     await expect(page.locator("[data-privacy-sensitive]")).toHaveCount(0);
   });
 
+  test("mobile mostra lista agrupada e esconde a tabela", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/transacoes");
+    await expect(page.getByTestId("mobile-transactions-list")).toBeVisible();
+    await expect(page.getByTestId("desktop-transactions-table")).toBeHidden();
+    await expect(page.getByPlaceholder("Pesquisar movimentos")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Resultado do período" })).toBeVisible();
+  });
+
+  test("mobile: filtros em bottom sheet e paginação", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/transacoes");
+    await page.getByRole("button", { name: "Filtrar movimentos" }).click();
+    await expect(page.getByRole("heading", { name: "Filtros" })).toBeVisible();
+    await page.getByRole("button", { name: "Fechar" }).click();
+    await expect(page.getByRole("heading", { name: "Filtros" })).toBeHidden();
+  });
+
   test("filtros cabem na página e o drawer abre à direita", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/transacoes");
