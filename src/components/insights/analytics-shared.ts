@@ -1,5 +1,5 @@
 import { safePercentChange } from "@/lib/finance/kpi";
-import type { FinancialInsightsOverview } from "@/server/services/financial-insights";
+import type { AnalysisPeriod, FinancialInsightsOverview } from "@/server/services/financial-insights";
 
 export type Analytics = FinancialInsightsOverview["analytics"];
 export type Insight = FinancialInsightsOverview["insights"][number];
@@ -22,6 +22,14 @@ export type MobileAnalyticsTabId =
   | "patrimony"
   | "comparisons"
   | "trends";
+
+export const ANALYSIS_PERIOD_OPTIONS: Array<{ value: AnalysisPeriod; label: string; mobileLabel: string }> = [
+  { value: "month", label: "Este mês", mobileLabel: "Este mês" },
+  { value: "3", label: "Últimos 3 meses", mobileLabel: "3 meses" },
+  { value: "6", label: "Últimos 6 meses", mobileLabel: "6 meses" },
+  { value: "12", label: "Últimos 12 meses", mobileLabel: "12 meses" },
+  { value: "year", label: "Este ano", mobileLabel: "Este ano" },
+];
 
 export const MOBILE_ANALYTICS_TABS: Array<{ id: MobileAnalyticsTabId; label: string }> = [
   { id: "overview", label: "Visão geral" },

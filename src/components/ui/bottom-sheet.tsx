@@ -1,9 +1,17 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { sheetDragOffset, sheetSettleMs, shouldDismissSheet } from "@/components/ui/bottom-sheet-gesture";
-import { lockPageScroll } from "@/components/ui/bottom-sheet-scroll-lock";
+import { lockPageScroll, readPageScrollOffsets } from "@/components/ui/bottom-sheet-scroll-lock";
 
 type BottomSheetProps = {
   open: boolean;
@@ -112,13 +120,21 @@ export function BottomSheet({
     panel.style.transform = "translate3d(0, 0, 0)";
   }, []);
 
+  useLayoutEffect(() => {
+    if (!open) return;
+    const snapshot = readPageScrollOffsets(window, document);
+    const pageScrollLock = lockPageScroll(window, document, snapshot);
+    return () => {
+      pageScrollLock.release();
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const layer = layerRef.current;
     const scroller = scrollerRef.current;
     if (!layer || !scroller) return;
     const focusTarget = returnFocusRef?.current;
-    const pageScrollLock = lockPageScroll(window, document);
 
     closingRef.current = false;
     layer.dataset.state = "open";
@@ -165,7 +181,6 @@ export function BottomSheet({
       viewport?.removeEventListener("scroll", fit);
       window.removeEventListener("keydown", onKeyDown);
       scroller.removeEventListener("focusin", onFocusIn);
-      pageScrollLock.release();
       window.requestAnimationFrame(() => focusTarget?.focus({ preventScroll: true }));
     };
   }, [open, requestClose, returnFocusRef]);

@@ -6,8 +6,6 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -20,6 +18,7 @@ import {
 import { InsightExplainButton } from "@/components/insights/insight-explain-button";
 import {
   ANALYTICS_CHART_COLORS,
+  ANALYSIS_PERIOD_OPTIONS,
   MOBILE_ANALYTICS_TABS,
   budgetUtilizationLabel,
   budgetUtilizationState,
@@ -36,11 +35,16 @@ import {
 import { AnalyticsSnapCarousel } from "@/components/insights/analytics-snap-carousel";
 import { AnalyticsPrivacyTooltip, AnalyticsPrivacyPercentTooltip } from "@/components/insights/analytics-privacy-tooltip";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { filterApplyButtonClassName } from "@/components/ui/form-styles";
 import { AnimatedValue } from "@/components/ui/animated-value";
 import { formatEUR } from "@/lib/finance/money";
 import type { AnalysisPeriod } from "@/server/services/financial-insights";
 import { useReducedMotion } from "@/components/insights/use-reduced-motion";
+import {
+  FintechAreaChart,
+  FintechBarSpark,
+  NetFlowComparisonBars,
+} from "@/components/insights/mobile-fintech-charts";
+import "@/components/insights/mobile-analytics.css";
 
 type MobileAnalyticsDashboardProps = {
   analytics: Analytics;
@@ -104,14 +108,46 @@ export function MobileAnalyticsDashboard({
   const totalExpenseNumber = Number(analytics.expense);
   const resultTone = economicResultTone(analytics.economicResult);
 
+  const expenseDelta =
+    periodChangePercent(analytics.expense, analytics.comparison.previous.expense) != null
+      ? Number(analytics.expense) - Number(analytics.comparison.previous.expense)
+      : null;
+
   return (
     <div
       data-testid="mobile-analytics-dashboard"
-      className="min-w-0 space-y-5 pb-8 md:hidden"
+      className="mobile-analytics min-w-0 space-y-5 pb-8 md:hidden"
     >
-      <MobileHeader analytics={analytics} period={period} workspaceName={workspaceName} mobileTab={tab} />
+      <MobileHeader
+        analytics={analytics}
+        period={period}
+        workspaceName={workspaceName}
+        mobileTab={tab}
+        onPeriodChange={(next) => {
+          const params = new URLSearchParams(searchParams.toString());
+          params.set("period", next);
+          params.set("mobileView", tab);
+          router.replace(`${pathname}?${params.toString()}`);
+        }}
+      />
 
-      <MobileTabNav active={tab} onSelect={selectTab} onExplore={() => setExploreOpen(true)} />
+      {tab === "overview" ? (
+        <MobileExpenseHero
+          analytics={analytics}
+          monthlyResult={monthlyResult}
+          expenseChange={expenseChange}
+          expenseDelta={expenseDelta}
+          animate={animate}
+          animDuration={animDuration}
+        />
+      ) : null}
+
+      <MobileTabNav
+        active={tab}
+        onSelect={selectTab}
+        onExplore={() => setExploreOpen(true)}
+        collapsePills={tab === "overview"}
+      />
 
       {(tab === "overview" || tab === "expenses" || tab === "income" || tab === "comparisons") && (
         <MobileEconomicSummary
@@ -154,7 +190,7 @@ export function MobileAnalyticsDashboard({
         <MobileKpiGrid analytics={analytics} />
       )}
 
-      {(tab === "overview" || tab === "expenses") && (
+      {tab === "expenses" && (
         <MobileExpenseDistribution
           data={categoryChart}
           total={analytics.expense}
@@ -216,45 +252,114 @@ function MobileHeader({
   period,
   workspaceName,
   mobileTab,
+  onPeriodChange,
 }: {
   analytics: Analytics;
   period: AnalysisPeriod;
   workspaceName: string;
   mobileTab: MobileAnalyticsTabId;
+  onPeriodChange: (period: AnalysisPeriod) => void;
 }) {
+  const workspaceInitial = workspaceName.trim().charAt(0).toLocaleUpperCase("pt-PT") || "?";
+
   return (
     <header className="space-y-3" data-testid="mobile-analytics-header">
-      <div>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Análises</h2>
-        <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-          Compreende a evolução das tuas finanças
-        </p>
+      <h2 className="mobile-analytics__title text-slate-900 dark:text-slate-50">Análise</h2>
+      <div className="mobile-analytics__pills">
+        <div className="mobile-analytics__pill mobile-analytics__pill--grow min-w-0">
+          <span className="mobile-analytics__pill-avatar" aria-hidden>
+            {workspaceInitial}
+          </span>
+          <span className="truncate">{workspaceName}</span>
+        </div>
+        <div className="mobile-analytics__pill mobile-analytics__pill--period min-w-0">
+          <label htmlFor="mobile-analysis-period" className="sr-only">
+            Período de análise
+          </label>
+          <select
+            id="mobile-analysis-period"
+            name="period"
+            className="mobile-analytics__period-select"
+            value={period}
+            onChange={(event) => {
+              const next = event.target.value as AnalysisPeriod;
+              if (next !== period) onPeriodChange(next);
+            }}
+          >
+            {ANALYSIS_PERIOD_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.mobileLabel}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
-      <p className="text-xs font-medium text-slate-500">
-        Espaço: <span className="text-slate-800 dark:text-slate-100">{workspaceName}</span>
+      <p className="sr-only">
+        {analytics.periodLabel}
+        <span className="sr-only"> · perspetiva {mobileTab}</span>
       </p>
-      <form method="get" className="flex flex-wrap items-center gap-2">
-        <input type="hidden" name="mobileView" value={mobileTab} />
-        <label htmlFor="mobile-analysis-period" className="sr-only">
-          Período de análise
-        </label>
-        <select
-          id="mobile-analysis-period"
-          name="period"
-          defaultValue={period}
-          className="h-11 min-h-[2.75rem] flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
-        >
-          <option value="3">Últimos 3 meses</option>
-          <option value="6">Últimos 6 meses</option>
-          <option value="12">Últimos 12 meses</option>
-          <option value="year">Este ano</option>
-        </select>
-        <button type="submit" className={filterApplyButtonClassName}>
-          Aplicar
-        </button>
-      </form>
-      <p className="text-xs text-slate-500">{analytics.periodLabel}</p>
     </header>
+  );
+}
+
+function MobileExpenseHero({
+  analytics,
+  monthlyResult,
+  expenseChange,
+  expenseDelta,
+  animate,
+  animDuration,
+}: {
+  analytics: Analytics;
+  monthlyResult: Array<{ label: string; expenseNumber: number }>;
+  expenseChange: number | null;
+  expenseDelta: number | null;
+  animate: boolean;
+  animDuration: number;
+}) {
+  const tone = expenseChangeTone(expenseChange);
+  const deltaClass =
+    tone === "better" ? "text-emerald-600" : tone === "neutral" ? "text-slate-500" : "text-rose-600";
+
+  return (
+    <section
+      data-testid="mobile-expense-hero"
+      className="mobile-analytics__hero"
+      aria-labelledby="mobile-expense-hero-title"
+    >
+      <h2 id="mobile-expense-hero-title" className="mobile-analytics__hero-label">
+        Gasto
+      </h2>
+      <p className="mobile-analytics__hero-value">
+        <AnimatedValue animationKey="mobile-hero-expense">{formatEUR(analytics.expense)}</AnimatedValue>
+      </p>
+      {expenseDelta != null ? (
+        <p className={`mt-1 text-xs font-semibold tabular-nums ${deltaClass}`}>
+          <span aria-hidden>{expenseDelta > 0 ? "▲" : expenseDelta < 0 ? "▼" : "•"}</span>{" "}
+          {formatEUR(String(Math.abs(expenseDelta)))}
+          <span className="sr-only"> face ao período anterior</span>
+        </p>
+      ) : (
+        <p className="mt-1 text-xs text-slate-500">Sem comparação com o período anterior</p>
+      )}
+      <div className="mobile-analytics__hero-grid">
+        <div className="mobile-analytics__hero-cats">
+          <TopCategories rows={analytics.categories} tone="expense" />
+        </div>
+        <FintechAreaChart
+          data={monthlyResult}
+          dataKey="expenseNumber"
+          color="#64748b"
+          animate={animate}
+          animDuration={animDuration}
+          className="mobile-analytics__chart-tall"
+          summary={`Evolução de despesas em ${analytics.monthly.length} meses.`}
+        />
+      </div>
+      <Link href="/despesas" className="mt-3 inline-block text-sm font-semibold text-blue-600">
+        Ver despesas
+      </Link>
+    </section>
   );
 }
 
@@ -262,13 +367,18 @@ function MobileTabNav({
   active,
   onSelect,
   onExplore,
+  collapsePills,
 }: {
   active: MobileAnalyticsTabId;
   onSelect: (id: MobileAnalyticsTabId) => void;
   onExplore: () => void;
+  collapsePills?: boolean;
 }) {
   return (
-    <nav className="space-y-2" aria-label="Perspetivas de análise">
+    <nav
+      className={collapsePills ? "mobile-analytics__tabs-collapsed space-y-2" : "space-y-2"}
+      aria-label="Perspetivas de análise"
+    >
       <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {MOBILE_ANALYTICS_TABS.map((item) => (
           <button
@@ -323,10 +433,10 @@ function MobileEconomicSummary({
   return (
     <section
       data-testid="mobile-economic-summary"
-      className={`rounded-3xl border border-[var(--border)] bg-gradient-to-br ${toneClass} p-5 shadow-[var(--shadow-card)]`}
+      className={`mobile-analytics__fintech-card bg-gradient-to-br ${toneClass}`}
     >
-      <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">Resultado económico</h2>
-      <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight">
+      <h2 className="mobile-analytics__hero-label">Resultado económico</h2>
+      <p className="mobile-analytics__card-value mt-1">
         <AnimatedValue animationKey="mobile-economic-result">{formatEUR(analytics.economicResult)}</AnimatedValue>
       </p>
       <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
@@ -387,11 +497,8 @@ function CarouselCard({
   testId?: string;
 }) {
   return (
-    <section
-      data-testid={testId}
-      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)]"
-    >
-      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</h3>
+    <section data-testid={testId} className="mobile-analytics__fintech-card">
+      <h3 className="mobile-analytics__hero-label">{title}</h3>
       <div className="mt-3 space-y-2">{children}</div>
     </section>
   );
@@ -421,18 +528,18 @@ function buildCarouselSlides({
 }): ReactNode[] {
   const slides: ReactNode[] = [];
 
-  if (tab === "overview" || tab === "expenses" || tab === "comparisons") {
+  if (tab === "expenses" || tab === "comparisons") {
     slides.push(
       <CarouselCard key="expenses" title="Despesas" testId="mobile-card-expenses">
-        <p className="text-2xl font-semibold tabular-nums">{formatEUR(analytics.expense)}</p>
+        <p className="mobile-analytics__card-value">{formatEUR(analytics.expense)}</p>
         <ChangeLine tone={expenseChangeTone(expenseChange)} value={expenseChange} semantics="expense" />
-        <CompactArea
+        <FintechAreaChart
           data={monthlyResult}
           dataKey="expenseNumber"
-          color="#ef5361"
-          summary={`Evolução de despesas em ${analytics.monthly.length} meses.`}
+          color="#64748b"
           animate={animate}
           animDuration={animDuration}
+          summary={`Evolução de despesas em ${analytics.monthly.length} meses.`}
         />
         <TopCategories rows={analytics.categories} tone="expense" />
         <Link href="/despesas" className="mt-3 inline-block text-sm font-medium text-blue-600">
@@ -444,12 +551,12 @@ function buildCarouselSlides({
 
   if (tab === "overview" || tab === "income" || tab === "comparisons") {
     slides.push(
-      <CarouselCard key="income" title="Receitas" testId="mobile-card-income">
-        <p className="text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+      <CarouselCard key="income" title="Rendimento" testId="mobile-card-income">
+        <p className="mobile-analytics__card-value text-emerald-700 dark:text-emerald-400">
           {formatEUR(analytics.income)}
         </p>
         <ChangeLine tone={incomeChangeTone(incomeChange)} value={incomeChange} semantics="income" />
-        <CompactBars
+        <FintechBarSpark
           data={monthlyResult}
           dataKey="incomeNumber"
           color="#2f8df7"
@@ -461,6 +568,22 @@ function buildCarouselSlides({
         <Link href="/receitas" className="mt-3 inline-block text-sm font-medium text-blue-600">
           Ver receitas
         </Link>
+      </CarouselCard>,
+    );
+  }
+
+  if (tab === "overview") {
+    const resultTone = economicResultTone(analytics.economicResult);
+    const resultColor =
+      resultTone === "positive"
+        ? "text-emerald-700 dark:text-emerald-400"
+        : resultTone === "negative"
+          ? "text-rose-700 dark:text-rose-300"
+          : "";
+    slides.push(
+      <CarouselCard key="net-flow" title="Fluxo líquido" testId="mobile-card-net-flow">
+        <p className={`mobile-analytics__card-value ${resultColor}`}>{formatEUR(analytics.economicResult)}</p>
+        <NetFlowComparisonBars income={analytics.income} expense={analytics.expense} />
       </CarouselCard>,
     );
   }
@@ -580,39 +703,6 @@ function CompactArea({
   );
 }
 
-function CompactBars({
-  data,
-  dataKey,
-  color,
-  summary,
-  animate,
-  animDuration,
-}: {
-  data: Array<{ label: string } & Record<string, string | number | null>>;
-  dataKey: string;
-  color: string;
-  summary: string;
-  animate: boolean;
-  animDuration: number;
-}) {
-  const values = data.map((row) => Number(row[dataKey] ?? 0));
-  if (!values.some((v) => v !== 0)) {
-    return <p className="text-xs text-slate-500">Sem dados para este período.</p>;
-  }
-  return (
-    <div className="h-24" role="img" aria-label={summary}>
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data}>
-          <XAxis dataKey="label" tick={{ fontSize: 9 }} interval="preserveStartEnd" />
-          <YAxis hide />
-          <Tooltip content={<AnalyticsPrivacyTooltip />} />
-          <Bar dataKey={dataKey} fill={color} radius={[4, 4, 0, 0]} isAnimationActive={animate} animationDuration={animDuration} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
 function SavingsSparkline({
   data,
   animate,
@@ -651,13 +741,13 @@ function SavingsSparkline({
 function TopCategories({ rows, tone }: { rows: Analytics["categories"]; tone: "expense" }) {
   if (!rows.length) return <p className="text-xs text-slate-500">Sem categorias no período.</p>;
   return (
-    <ul className="mt-2 space-y-1 text-xs">
+    <ul className="space-y-1.5">
       {rows.slice(0, 3).map((row) => (
-        <li key={row.id} className="flex justify-between gap-2">
-          <span className="truncate text-slate-600 dark:text-slate-300">{row.name}</span>
-          <span className={`shrink-0 font-semibold tabular-nums ${tone === "expense" ? "text-rose-700" : ""}`}>
+        <li key={row.id}>
+          <span className="block truncate">{row.name}</span>
+          <strong className={`tabular-nums ${tone === "expense" ? "text-rose-700 dark:text-rose-300" : ""}`}>
             {formatEUR(row.amount)}
-          </span>
+          </strong>
         </li>
       ))}
     </ul>
@@ -856,34 +946,61 @@ function MobilePatrimonyCard({
   const snapshots = analytics.patrimonySnapshots;
   const hasHistory = snapshots.length >= 2;
   const latest = snapshots.at(-1);
+  const assetsN = latest ? Math.max(0, Number(latest.assets)) : 0;
+  const liabilitiesN = latest ? Math.max(0, Number(latest.liabilities)) : 0;
+  const donutRows =
+    latest && assetsN + liabilitiesN > 0
+      ? [
+          { name: "Ativos", value: assetsN, color: "#2f8df7" },
+          { name: "Passivos", value: liabilitiesN, color: "#94a3b8" },
+        ].filter((row) => row.value > 0)
+      : [];
 
   return (
-    <section
-      data-testid="mobile-patrimony-card"
-      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)]"
-    >
-      <h2 className="text-base font-semibold">Património e investimentos</h2>
-      <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <dt className="text-xs text-slate-500">Património líquido</dt>
-          <dd className="mt-0.5 font-semibold tabular-nums">
-            {latest ? formatEUR(latest.netWorth) : "Sem snapshots"}
-          </dd>
+    <section data-testid="mobile-patrimony-card" className="mobile-analytics__fintech-card">
+      <h2 className="mobile-analytics__hero-label">Ativos totais</h2>
+      <div className="mobile-analytics__patrimony-row mt-2">
+        <div className="min-w-0">
+          <p className="mobile-analytics__card-value">{latest ? formatEUR(latest.netWorth) : "Sem snapshots"}</p>
+          <p className="mt-1 text-xs text-slate-500">Património líquido (último registo)</p>
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+            Investimentos manuais: {formatEUR(analytics.investments.currentStandaloneValue)}
+            {analytics.investments.positionCount > 0
+              ? ` · ${analytics.investments.positionCount} posições`
+              : ""}
+          </p>
         </div>
-        <div>
-          <dt className="text-xs text-slate-500">Investimentos (manual)</dt>
-          <dd className="mt-0.5 font-semibold tabular-nums">
-            {formatEUR(analytics.investments.currentStandaloneValue)}
-          </dd>
-          <dd className="text-[11px] text-slate-500">{analytics.investments.positionCount} posições</dd>
-        </div>
-      </dl>
+        {donutRows.length ? (
+          <div className="mobile-analytics__donut shrink-0" role="img" aria-label="Ativos e passivos no último snapshot">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={donutRows}
+                  dataKey="value"
+                  innerRadius="72%"
+                  outerRadius="100%"
+                  paddingAngle={2}
+                  isAnimationActive={animate}
+                  animationDuration={animDuration}
+                >
+                  {donutRows.map((row) => (
+                    <Cell key={row.name} fill={row.color} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        ) : null}
+      </div>
       {!hasHistory ? (
         <p className="mt-3 text-xs text-slate-500">
           São necessários pelo menos dois registos reais para mostrar a evolução.
         </p>
       ) : (
-        <div className="mt-3 h-36" role="img" aria-label="Evolução do património líquido">
+        <h3 className="sr-only">Evolução do património líquido</h3>
+      )}
+      {hasHistory ? (
+        <div className="mt-3 h-28" role="img" aria-label="Evolução do património líquido">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={snapshots.map((row) => ({
@@ -897,14 +1014,14 @@ function MobilePatrimonyCard({
                 netWorth: Number(row.netWorth),
               }))}
             >
-              <XAxis dataKey="label" tick={{ fontSize: 9 }} />
+              <XAxis dataKey="label" hide />
               <YAxis hide width={0} />
               <Tooltip content={<AnalyticsPrivacyTooltip />} />
               <Area
                 dataKey="netWorth"
                 name="Património líquido"
-                stroke="#9b4ee8"
-                fill="#9b4ee833"
+                stroke="#2f8df7"
+                fill="#2f8df733"
                 strokeWidth={2}
                 isAnimationActive={animate}
                 animationDuration={animDuration}
@@ -912,8 +1029,8 @@ function MobilePatrimonyCard({
             </AreaChart>
           </ResponsiveContainer>
         </div>
-      )}
-      <Link href="/patrimonio" className="mt-3 inline-block text-sm font-medium text-blue-600">
+      ) : null}
+      <Link href="/patrimonio" className="mt-3 inline-block text-sm font-semibold text-blue-600">
         Ver património
       </Link>
     </section>

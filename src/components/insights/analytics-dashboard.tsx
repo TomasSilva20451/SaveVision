@@ -118,6 +118,7 @@ export function AnalyticsDashboard({
         <input type="hidden" name="mobileView" value={initialMobileTab} />
         <label htmlFor="analysis-period" className="sr-only">Período de análise</label>
         <select id="analysis-period" name="period" defaultValue={period} className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
+          <option value="month">Este mês</option>
           <option value="3">Últimos 3 meses</option>
           <option value="6">Últimos 6 meses</option>
           <option value="12">Últimos 12 meses</option>

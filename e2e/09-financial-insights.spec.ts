@@ -29,7 +29,6 @@ test.describe("Fase 17c — análises financeiras", () => {
     await page.goto("/analises");
     await expect(page.getByTestId("mobile-analytics-dashboard")).toBeVisible();
     await page.getByTestId("mobile-analytics-dashboard").getByLabel("Período de análise").selectOption("12");
-    await page.getByRole("button", { name: "Aplicar" }).click();
     await expect(page).toHaveURL(/period=12/);
     await page.getByRole("button", { name: "Despesas", exact: true }).click();
     await expect(page.getByTestId("mobile-economic-summary")).toBeVisible();

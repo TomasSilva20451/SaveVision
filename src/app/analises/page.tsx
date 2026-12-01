@@ -80,7 +80,9 @@ async function AnalisesContent({
 async function AnalisesInner({ searchParams }: PageProps) {
   const params = await searchParams;
   const requested = params.period as AnalysisPeriod;
-  const period: AnalysisPeriod = (["3", "6", "12", "year"] as const).includes(requested) ? requested : "6";
+  const period: AnalysisPeriod = (["month", "3", "6", "12", "year"] as const).includes(requested)
+    ? requested
+    : "month";
   const requestedView = params.mobileView as MobileAnalyticsTabId | undefined;
   const mobileView = requestedView && MOBILE_VIEWS.has(requestedView) ? requestedView : "overview";
   return <AnalisesContent period={period} mobileView={mobileView} />;

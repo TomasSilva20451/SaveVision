@@ -1,0 +1,230 @@
+/* Mobile /analises — hierarquia tipo fintech (Aurora, sem fundo preto) */
+
+.mobile-analytics {
+  --ma-card-radius: 1.5rem;
+  --ma-hero-radius: 1.75rem;
+}
+
+.mobile-analytics__title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.mobile-analytics__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mobile-analytics__pill {
+  display: inline-flex;
+  min-height: 2.75rem;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(30 41 59);
+  box-shadow: var(--shadow-card);
+}
+
+.dark .mobile-analytics__pill {
+  color: rgb(226 232 240);
+}
+
+.mobile-analytics__pill-avatar {
+  display: grid;
+  height: 1.6rem;
+  width: 1.6rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background: rgb(47 141 247 / 0.18);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgb(29 78 216);
+}
+
+.dark .mobile-analytics__pill-avatar {
+  background: rgb(47 141 247 / 0.28);
+  color: rgb(191 219 254);
+}
+
+.mobile-analytics__pill--period {
+  flex: 0 1 auto;
+}
+
+.mobile-analytics__period-select {
+  border: none;
+  max-width: 8.5rem;
+  padding: 0 1.1rem 0 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  appearance: none;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat right center;
+  background-size: 0.75rem;
+}
+
+.dark .mobile-analytics__period-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+}
+
+.mobile-analytics__pill--grow {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.mobile-analytics__hero {
+  border-radius: var(--ma-hero-radius);
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 0.92),
+    rgb(239 246 255 / 0.65)
+  );
+  padding: 1.25rem 1.15rem 1.1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.dark .mobile-analytics__hero {
+  background: linear-gradient(
+    145deg,
+    rgb(30 41 59 / 0.55),
+    rgb(15 23 42 / 0.35)
+  );
+}
+
+.mobile-analytics__hero-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(100 116 139);
+}
+
+.dark .mobile-analytics__hero-label {
+  color: rgb(148 163 184);
+}
+
+.mobile-analytics__hero-value {
+  margin-top: 0.15rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(15 23 42);
+}
+
+.dark .mobile-analytics__hero-value {
+  color: rgb(248 250 252);
+}
+
+.mobile-analytics__hero-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 360px) {
+  .mobile-analytics__hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: end;
+  }
+}
+
+.mobile-analytics__hero-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: rgb(71 85 105);
+}
+
+.dark .mobile-analytics__hero-cats {
+  color: rgb(148 163 184);
+}
+
+.mobile-analytics__hero-cats strong {
+  font-weight: 600;
+  color: rgb(15 23 42);
+}
+
+.dark .mobile-analytics__hero-cats strong {
+  color: rgb(241 245 249);
+}
+
+.mobile-analytics__chart {
+  height: 5.5rem;
+  min-width: 0;
+}
+
+.mobile-analytics__chart-tall {
+  height: 6.75rem;
+}
+
+.mobile-analytics__fintech-card {
+  border-radius: var(--ma-card-radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1.1rem 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.mobile-analytics__card-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-analytics__net-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.25rem;
+  height: 4.5rem;
+  margin-top: 0.5rem;
+}
+
+.mobile-analytics__net-bar {
+  width: 2.25rem;
+  border-radius: 0.65rem 0.65rem 0.25rem 0.25rem;
+  transition: height 800ms ease-out;
+}
+
+.mobile-analytics__patrimony-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.mobile-analytics__donut {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.mobile-analytics__tabs-collapsed nav > .flex:first-child {
+  display: none;
+}
+
+.mobile-analytics .recharts-cartesian-grid-horizontal line {
+  stroke: rgb(148 163 184 / 0.2);
+}
+
+.mobile-analytics .recharts-cartesian-grid-vertical line {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-analytics__net-bar {
+    transition: none;
+  }
+}

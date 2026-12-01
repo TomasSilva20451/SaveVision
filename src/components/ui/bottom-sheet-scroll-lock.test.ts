@@ -43,4 +43,21 @@ describe("bloqueio da página por trás do bottom sheet", () => {
     expect(htmlStyle.overscrollBehavior).toBe("auto");
     expect(scrollTo).toHaveBeenCalledWith({ left: 12, top: 480, behavior: "auto" });
   });
+
+  it("usa o snapshot capturado à abertura quando a janela já rolou antes do lock", () => {
+    const bodyStyle = style();
+    const htmlStyle = style();
+    const scrollTo = vi.fn();
+    const windowObject = { scrollX: 0, scrollY: 90, scrollTo } as unknown as Window;
+    const documentObject = {
+      body: { style: bodyStyle, scrollTop: 0 },
+      documentElement: { style: htmlStyle, scrollTop: 0 },
+    } as unknown as Document;
+
+    const lock = lockPageScroll(windowObject, documentObject, { x: 0, y: 480 });
+
+    expect(bodyStyle.top).toBe("-480px");
+    lock.release();
+    expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 480, behavior: "auto" });
+  });
 });

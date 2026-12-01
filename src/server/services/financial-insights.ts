@@ -70,7 +70,7 @@ function sumCompleted(
     .toFixed(2);
 }
 
-export type AnalysisPeriod = "3" | "6" | "12" | "year";
+export type AnalysisPeriod = "month" | "3" | "6" | "12" | "year";
 
 type MonthKey = { year: number; month: number };
 
@@ -80,6 +80,9 @@ function shiftMonth(year: number, month: number, delta: number): MonthKey {
 }
 
 function analysisMonths(year: number, month: number, period: AnalysisPeriod): MonthKey[] {
+  if (period === "month") {
+    return [{ year, month }];
+  }
   const count = period === "year" ? month : Number(period);
   const first = period === "year" ? { year, month: 1 } : shiftMonth(year, month, -(count - 1));
   return Array.from({ length: count }, (_, index) => shiftMonth(first.year, first.month, index));
@@ -324,7 +327,12 @@ export async function getFinancialInsightsOverview(
     highlights: pickTopInsights(bundle.insights, 4),
     analytics: {
       period,
-      periodLabel: period === "year" ? "Este ano" : `Últimos ${period} meses`,
+      periodLabel:
+        period === "month"
+          ? "Este mês"
+          : period === "year"
+            ? "Este ano"
+            : `Últimos ${period} meses`,
       observedDays,
       income: periodIncome.toFixed(2),
       expense: periodExpense.toFixed(2),

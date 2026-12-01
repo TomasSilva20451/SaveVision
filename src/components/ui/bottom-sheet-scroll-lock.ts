@@ -7,10 +7,31 @@ export type PageScrollLock = {
   release: () => void;
 };
 
-export function lockPageScroll(windowObject: ScrollWindow, documentObject: ScrollDocument): PageScrollLock {
+export function readPageScrollOffsets(
+  windowObject: ScrollWindow,
+  documentObject: ScrollDocument,
+): { x: number; y: number } {
   const { body, documentElement } = documentObject;
-  const x = windowObject.scrollX;
-  const y = windowObject.scrollY;
+  const y = Math.max(
+    windowObject.scrollY,
+    documentElement.scrollTop ?? 0,
+    body.scrollTop ?? 0,
+  );
+  const x = Math.max(
+    windowObject.scrollX,
+    documentElement.scrollLeft ?? 0,
+    body.scrollLeft ?? 0,
+  );
+  return { x, y };
+}
+
+export function lockPageScroll(
+  windowObject: ScrollWindow,
+  documentObject: ScrollDocument,
+  snapshot?: { x: number; y: number },
+): PageScrollLock {
+  const { body, documentElement } = documentObject;
+  const { x, y } = snapshot ?? readPageScrollOffsets(windowObject, documentObject);
   const previous = {
     bodyOverflow: body.style.overflow,
     bodyPosition: body.style.position,
