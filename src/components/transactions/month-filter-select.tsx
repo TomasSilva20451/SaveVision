@@ -15,7 +15,14 @@ export function MonthFilterSelect({
       defaultValue={value}
       aria-label="Mês"
       className={className ?? "h-9 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"}
-      onChange={(event) => event.currentTarget.form?.requestSubmit()}
+      onChange={(event) => {
+        const select = event.currentTarget;
+        const form = select.form;
+        if (!form) return;
+        const params = new URLSearchParams(new FormData(form));
+        params.set("period", select.value);
+        window.location.assign(`${window.location.pathname}?${params.toString()}`);
+      }}
     >
       {value === "" ? <option value="">Intervalo personalizado</option> : null}
       {options.map((option) => (

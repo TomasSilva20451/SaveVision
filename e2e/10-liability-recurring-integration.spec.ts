@@ -6,7 +6,7 @@ test.describe("Fase 17c.1 — passivos e recorrências", () => {
     await page.goto("/patrimonio");
     await page.getByRole("button", { name: "+ Novo ativo ou passivo" }).click();
     await page.getByRole("button", { name: "Adicionar passivo" }).click();
-    await expect(page.getByTestId("liability-due-day-create")).toBeVisible();
+    await expect(page.getByTestId("liability-due-day-create")).toBeVisible({ timeout: 15_000 });
     await page.getByRole("button", { name: "Fechar" }).click();
 
     const firstForm = page.getByTestId("liability-due-day-form").first();

@@ -30,7 +30,7 @@ export function NewPatrimonyDrawer() {
     <div className={isDesktop ? "min-h-0 flex-1 overflow-y-auto p-5" : "p-5 pt-4"}>
       {view === "menu" ? <div className="grid gap-3">
         <Link href="/investimentos" className="rounded-xl border border-[var(--border)] p-4 hover:bg-slate-50"><strong className="block">Adicionar investimento</strong><span className="mt-1 block text-sm text-slate-500">Registar uma posição manual na área de investimentos.</span></Link>
-        <button className="rounded-xl border border-[var(--border)] p-4 text-left hover:bg-slate-50" onClick={() => setView("liability")}><strong className="block">Adicionar passivo</strong><span className="mt-1 block text-sm text-slate-500">Registar crédito, empréstimo ou outra responsabilidade.</span></button>
+        <button type="button" className="rounded-xl border border-[var(--border)] p-4 text-left hover:bg-slate-50" onClick={() => setView("liability")}><strong className="block">Adicionar passivo</strong><span className="mt-1 block text-sm text-slate-500">Registar crédito, empréstimo ou outra responsabilidade.</span></button>
         <form action={captureNetWorthSnapshotAction} className="rounded-xl border border-[var(--border)] p-4"><strong className="block">Capturar snapshot</strong><span className="mt-1 block text-sm text-slate-500">Guarda os totais patrimoniais atuais sem alterar saldos.</span><div className="mt-3"><Submit label="Registar snapshot hoje" /></div></form>
       </div> : <form action={createLiabilityAction} className="grid gap-4">
         <button type="button" className={`${secondaryButtonClassName} w-fit`} onClick={() => setView("menu")}>← Voltar</button>
