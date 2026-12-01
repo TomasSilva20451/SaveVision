@@ -7,6 +7,48 @@ export type PageScrollLock = {
   release: () => void;
 };
 
+const SCROLL_ARM_TTL_MS = 3000;
+
+let armedScroll: { x: number; y: number; at: number } | null = null;
+
+function installScrollArming() {
+  if (typeof document === "undefined") return;
+  const arm = () => {
+    armedScroll = {
+      ...readPageScrollOffsets(window, document),
+      at: performance.now(),
+    };
+  };
+  document.addEventListener("pointerdown", arm, { capture: true, passive: true });
+  document.addEventListener("touchstart", arm, { capture: true, passive: true });
+}
+
+if (typeof document !== "undefined") {
+  installScrollArming();
+}
+
+/** Usado em testes para simular o instante antes de abrir um painel. */
+export function armPageScrollCapture(
+  windowObject: ScrollWindow = window,
+  documentObject: ScrollDocument = document,
+): void {
+  armedScroll = {
+    ...readPageScrollOffsets(windowObject, documentObject),
+    at: performance.now(),
+  };
+}
+
+export function resolveScrollLockSnapshot(
+  windowObject: ScrollWindow,
+  documentObject: ScrollDocument,
+): { x: number; y: number } {
+  const now = performance.now();
+  if (armedScroll && now - armedScroll.at <= SCROLL_ARM_TTL_MS) {
+    return { x: armedScroll.x, y: armedScroll.y };
+  }
+  return readPageScrollOffsets(windowObject, documentObject);
+}
+
 export function readPageScrollOffsets(
   windowObject: ScrollWindow,
   documentObject: ScrollDocument,

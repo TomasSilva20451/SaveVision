@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { lockPageScroll } from "./bottom-sheet-scroll-lock";
+import { armPageScrollCapture, lockPageScroll, resolveScrollLockSnapshot } from "./bottom-sheet-scroll-lock";
 
 function style() {
   return {
@@ -42,6 +42,28 @@ describe("bloqueio da página por trás do bottom sheet", () => {
     expect(bodyStyle.overflow).toBe("visible");
     expect(htmlStyle.overscrollBehavior).toBe("auto");
     expect(scrollTo).toHaveBeenCalledWith({ left: 12, top: 480, behavior: "auto" });
+  });
+
+  it("prefere o scroll capturado no pointerdown imediatamente antes de abrir", () => {
+    const bodyStyle = style();
+    const htmlStyle = style();
+    const scrollTo = vi.fn();
+    const windowObject = { scrollX: 0, scrollY: 0, scrollTo } as unknown as Window;
+    const documentObject = {
+      body: { style: bodyStyle, scrollTop: 0 },
+      documentElement: { style: htmlStyle, scrollTop: 0 },
+    } as unknown as Document;
+
+    (windowObject as { scrollY: number }).scrollY = 480;
+    armPageScrollCapture(windowObject, documentObject);
+    (windowObject as { scrollY: number }).scrollY = 0;
+    const resolved = resolveScrollLockSnapshot(windowObject, documentObject);
+
+    expect(resolved).toEqual({ x: 0, y: 480 });
+    const lock = lockPageScroll(windowObject, documentObject, resolved);
+    expect(bodyStyle.top).toBe("-480px");
+
+    lock.release();
   });
 
   it("usa o snapshot capturado à abertura quando a janela já rolou antes do lock", () => {

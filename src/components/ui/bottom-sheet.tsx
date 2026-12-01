@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from "react";
 import { sheetDragOffset, sheetSettleMs, shouldDismissSheet } from "@/components/ui/bottom-sheet-gesture";
-import { lockPageScroll, readPageScrollOffsets } from "@/components/ui/bottom-sheet-scroll-lock";
+import { lockPageScroll, resolveScrollLockSnapshot } from "@/components/ui/bottom-sheet-scroll-lock";
 
 type BottomSheetProps = {
   open: boolean;
@@ -122,7 +122,7 @@ export function BottomSheet({
 
   useLayoutEffect(() => {
     if (!open) return;
-    const snapshot = readPageScrollOffsets(window, document);
+    const snapshot = resolveScrollLockSnapshot(window, document);
     const pageScrollLock = lockPageScroll(window, document, snapshot);
     return () => {
       pageScrollLock.release();
