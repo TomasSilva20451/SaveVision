@@ -4,14 +4,18 @@ import { MFA_TOTP_INVALID_MESSAGE } from "@/lib/auth/totp-messages";
 
 describe("deriveTotpVisualStatus", () => {
   it("mostra verifying quando pending", () => {
-    expect(deriveTotpVisualStatus(true, null, 3)).toBe("verifying");
+    expect(deriveTotpVisualStatus(true, null, false)).toBe("verifying");
+  });
+
+  it("mostra verifying entre envio e resposta do servidor", () => {
+    expect(deriveTotpVisualStatus(false, null, true)).toBe("verifying");
   });
 
   it("mostra error para código inválido", () => {
-    expect(deriveTotpVisualStatus(false, MFA_TOTP_INVALID_MESSAGE, 0)).toBe("error");
+    expect(deriveTotpVisualStatus(false, MFA_TOTP_INVALID_MESSAGE, false)).toBe("error");
   });
 
-  it("mostra success com seis dígitos sem erro", () => {
-    expect(deriveTotpVisualStatus(false, null, 6)).toBe("success");
+  it("não mostra success só por ter seis dígitos", () => {
+    expect(deriveTotpVisualStatus(false, null, false)).toBe("idle");
   });
 });

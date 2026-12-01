@@ -23,17 +23,21 @@ export function LoginMfaTotpField({
   onDigitsChange,
 }: LoginMfaTotpFieldProps) {
   const [totpDigits, setTotpDigits] = useState("");
+  const [awaitingVerify, setAwaitingVerify] = useState(false);
   const lastAutoSubmittedRef = useRef<string | null>(null);
   const verifyInFlightRef = useRef(false);
 
-  const visualStatus = deriveTotpVisualStatus(pending, mfaError, totpDigits.length);
+  const visualStatus = deriveTotpVisualStatus(pending, mfaError, awaitingVerify);
   const manualEnabled = canSubmitTotpManually(totpDigits, pending);
 
   useEffect(() => {
     if (!pending) {
       verifyInFlightRef.current = false;
     }
-  }, [pending]);
+    if (!pending && mfaError) {
+      setAwaitingVerify(false);
+    }
+  }, [pending, mfaError]);
 
   const verifyTotp = useCallback(
     (code: string, mode: "auto" | "manual") => {
@@ -50,6 +54,7 @@ export function LoginMfaTotpField({
 
       lastAutoSubmittedRef.current = normalized;
       verifyInFlightRef.current = true;
+      setAwaitingVerify(true);
       action(buildLoginMfaFormData(form, normalized));
     },
     [action, formRef, pending],
@@ -59,6 +64,7 @@ export function LoginMfaTotpField({
     (digits: string) => {
       setTotpDigits(digits);
       onDigitsChange(digits);
+      if (digits.length < 6) setAwaitingVerify(false);
     },
     [onDigitsChange],
   );
@@ -99,14 +105,6 @@ function TotpOtpHint({
       <p className="login-totp-hint" aria-live="polite" data-testid="login-totp-verifying">
         <span className="login-totp-spinner" aria-hidden />
         A verificar código…
-      </p>
-    );
-  }
-  if (visualStatus === "success") {
-    return (
-      <p className="login-totp-hint login-totp-hint-success" aria-live="polite" data-testid="login-totp-success">
-        <span className="login-totp-success-icon" aria-hidden />
-        Código aceite
       </p>
     );
   }
