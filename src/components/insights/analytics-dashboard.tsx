@@ -21,6 +21,8 @@ import {
 } from "recharts";
 import { InsightExplainButton } from "@/components/insights/insight-explain-button";
 import { MobileAnalyticsDashboard } from "@/components/insights/mobile-analytics-dashboard";
+import { useMinWidthMd } from "@/components/ui/use-min-width-md";
+import { filterApplyButtonClassName } from "@/components/ui/form-styles";
 import type { AnalysisPeriod, FinancialInsightsOverview } from "@/server/services/financial-insights";
 import type { MobileAnalyticsTabId } from "@/components/insights/analytics-shared";
 import { formatEUR } from "@/lib/finance/money";
@@ -94,13 +96,14 @@ export function AnalyticsDashboard({
   initialMobileTab?: MobileAnalyticsTabId;
 }) {
   const [tab, setTab] = useState<TabId>("overview");
+  const desktop = useMinWidthMd();
   const latestSaving = [...analytics.monthly].reverse().find((row) => row.savingsRate != null)?.savingsRate ?? null;
   const monthlyChart = analytics.monthly.map((row) => ({ ...row, incomeNumber: Number(row.income), expenseNumber: Number(row.expense), cashNumber: Number(row.cumulativeCashMovement) }));
   const categoryChart = analytics.categories.map((row) => ({ ...row, amountNumber: Number(row.amount) }));
 
   return (
     <div data-testid="financial-insights-page" className="min-w-0 space-y-4">
-      {workspaceName ? (
+      {workspaceName && !desktop ? (
         <MobileAnalyticsDashboard
           key={`${period}-${initialMobileTab}`}
           analytics={analytics}
@@ -110,7 +113,18 @@ export function AnalyticsDashboard({
           initialTab={initialMobileTab}
         />
       ) : null}
-    <div className="hidden md:block space-y-4" data-testid="desktop-analytics-dashboard">
+    {desktop ? <div className="space-y-4" data-testid="desktop-analytics-dashboard">
+      <form method="get" className="flex items-center justify-end gap-1">
+        <input type="hidden" name="mobileView" value={initialMobileTab} />
+        <label htmlFor="analysis-period" className="sr-only">Período de análise</label>
+        <select id="analysis-period" name="period" defaultValue={period} className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
+          <option value="3">Últimos 3 meses</option>
+          <option value="6">Últimos 6 meses</option>
+          <option value="12">Últimos 12 meses</option>
+          <option value="year">Este ano</option>
+        </select>
+        <button className={filterApplyButtonClassName}>Aplicar</button>
+      </form>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard label="Taxa de poupança" value={analytics.savingsRate == null ? "N/D" : `${analytics.savingsRate.toFixed(1)}%`} hint={analytics.savingsRateChangePoints == null ? "Sem período anterior comparável" : `${analytics.savingsRateChangePoints >= 0 ? "+" : ""}${analytics.savingsRateChangePoints.toFixed(1)} p.p. vs período anterior`} icon="saving" tone="income" chart={<Sparkline data={analytics.monthly.map((row) => row.savingsRate)} color="#0fa77a"/>}/>
       <KpiCard label="Despesa média diária" value={formatEUR(analytics.averageDailyExpense)} hint={`${analytics.observedDays} dias civis observados`} icon="daily" tone="accent" chart={<Sparkline data={analytics.monthly.map((row) => Number(row.expense))} color="#2f8df7"/>}/>
@@ -159,7 +173,7 @@ export function AnalyticsDashboard({
       <Card testId="analytics-homologous"><SectionTitle title="Comparação com período homólogo" subtitle="Mesmo intervalo do ano anterior."/><Homologous analytics={analytics}/></Card>
     </div> : null}
     </div>
-    </div>
+    </div> : null}
   </div>
   );
 }

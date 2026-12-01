@@ -3,7 +3,6 @@ import { PageSuspenseFallback } from "@/components/ui/loading";
 import { Suspense } from "react";
 import { AppShell } from "@/components/shell/app-shell";
 import { AnalyticsDashboard } from "@/components/insights/analytics-dashboard";
-import { filterApplyButtonClassName } from "@/components/ui/form-styles";
 import { requireAuthenticatedUser } from "@/lib/auth/auth";
 import { ensureRequestDynamic } from "@/lib/auth/ensure-dynamic";
 import { requireWorkspaceAccess } from "@/lib/auth/workspace-access";
@@ -65,19 +64,6 @@ async function AnalisesContent({
             Obtém insights sobre os teus hábitos financeiros e identifica oportunidades de melhoria.
           </p>
         </div>
-      }
-      headerActions={
-        <form method="get" className="hidden items-center gap-1 md:flex">
-          <input type="hidden" name="mobileView" value={mobileView} />
-          <label htmlFor="analysis-period" className="sr-only">Período de análise</label>
-          <select id="analysis-period" name="period" defaultValue={period} className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
-            <option value="3">Últimos 3 meses</option>
-            <option value="6">Últimos 6 meses</option>
-            <option value="12">Últimos 12 meses</option>
-            <option value="year">Este ano</option>
-          </select>
-          <button className={filterApplyButtonClassName}>Aplicar</button>
-        </form>
       }
     >
       <AnalyticsDashboard

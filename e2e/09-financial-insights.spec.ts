@@ -9,8 +9,9 @@ test.describe("Fase 17c — análises financeiras", () => {
 
   test("E2 resumo financeiro visível", async ({ page }) => {
     await page.goto("/analises");
-    await expect(page.getByTestId("desktop-analytics-dashboard")).toBeVisible();
-    await expect(page.getByText("Taxa de poupança", { exact: true })).toBeVisible();
+    const desktop = page.getByTestId("desktop-analytics-dashboard");
+    await expect(desktop).toBeVisible();
+    await expect(desktop.getByText("Taxa de poupança", { exact: true })).toBeVisible();
     await expect(page.getByText("Despesa média diária", { exact: true })).toBeVisible();
     await expect(page.getByText("Rácio de essencialidade", { exact: true })).toBeVisible();
     await expect(page.getByText("Cumprimento dos orçamentos", { exact: true })).toBeVisible();
@@ -18,7 +19,7 @@ test.describe("Fase 17c — análises financeiras", () => {
 
   test("E3 período atualiza o overview", async ({ page }) => {
     await page.goto("/analises");
-    await page.getByLabel("Período de análise").selectOption("3");
+    await page.getByTestId("desktop-analytics-dashboard").getByLabel("Período de análise").selectOption("3");
     await page.getByRole("button", { name: "Aplicar" }).click();
     await expect(page).toHaveURL(/period=3/);
   });
@@ -27,7 +28,7 @@ test.describe("Fase 17c — análises financeiras", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/analises");
     await expect(page.getByTestId("mobile-analytics-dashboard")).toBeVisible();
-    await page.getByLabel("Período de análise").selectOption("12");
+    await page.getByTestId("mobile-analytics-dashboard").getByLabel("Período de análise").selectOption("12");
     await page.getByRole("button", { name: "Aplicar" }).click();
     await expect(page).toHaveURL(/period=12/);
     await page.getByRole("button", { name: "Despesas", exact: true }).click();
