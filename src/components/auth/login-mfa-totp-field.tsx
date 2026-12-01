@@ -34,10 +34,7 @@ export function LoginMfaTotpField({
     if (!pending) {
       verifyInFlightRef.current = false;
     }
-    if (!pending && mfaError) {
-      setAwaitingVerify(false);
-    }
-  }, [pending, mfaError]);
+  }, [pending]);
 
   const verifyTotp = useCallback(
     (code: string, mode: "auto" | "manual") => {

@@ -6,7 +6,9 @@ export function deriveTotpVisualStatus(
   mfaError: string | null,
   awaitingVerify: boolean,
 ): TotpOtpVisualStatus {
-  if (pending || awaitingVerify) return "verifying";
+  if (pending) return "verifying";
   if (isMfaTotpInvalidMessage(mfaError)) return "error";
-  return mfaError ? "error" : "idle";
+  if (mfaError) return "error";
+  if (awaitingVerify) return "verifying";
+  return "idle";
 }

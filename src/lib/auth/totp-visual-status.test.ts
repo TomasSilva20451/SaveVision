@@ -18,4 +18,8 @@ describe("deriveTotpVisualStatus", () => {
   it("não mostra success só por ter seis dígitos", () => {
     expect(deriveTotpVisualStatus(false, null, false)).toBe("idle");
   });
+
+  it("prioriza erro sobre awaitingVerify", () => {
+    expect(deriveTotpVisualStatus(false, MFA_TOTP_INVALID_MESSAGE, true)).toBe("error");
+  });
 });
