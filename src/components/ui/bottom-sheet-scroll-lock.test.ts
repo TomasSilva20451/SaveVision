@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { armPageScrollCapture, lockPageScroll, resolveScrollLockSnapshot } from "./bottom-sheet-scroll-lock";
+import {
+  armPageScrollCapture,
+  lockPageScroll,
+  resetScrollLockPeak,
+  resolveScrollLockSnapshot,
+} from "./bottom-sheet-scroll-lock";
 
 function style() {
   return {
@@ -44,7 +49,8 @@ describe("bloqueio da página por trás do bottom sheet", () => {
     expect(scrollTo).toHaveBeenCalledWith({ left: 12, top: 480, behavior: "auto" });
   });
 
-  it("prefere o scroll capturado no pointerdown imediatamente antes de abrir", () => {
+  it("mantém o pico de scroll quando o clique rebenta a posição antes do lock", () => {
+    resetScrollLockPeak();
     const bodyStyle = style();
     const htmlStyle = style();
     const scrollTo = vi.fn();

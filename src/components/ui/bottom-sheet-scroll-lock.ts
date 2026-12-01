@@ -7,17 +7,24 @@ export type PageScrollLock = {
   release: () => void;
 };
 
-const SCROLL_ARM_TTL_MS = 3000;
+let peakScroll: { x: number; y: number } = { x: 0, y: 0 };
 
-let armedScroll: { x: number; y: number; at: number } | null = null;
+function bumpPeakScroll(windowObject: ScrollWindow, documentObject: ScrollDocument) {
+  const current = readPageScrollOffsets(windowObject, documentObject);
+  peakScroll = {
+    x: Math.max(peakScroll.x, current.x),
+    y: Math.max(peakScroll.y, current.y),
+  };
+}
+
+export function resetScrollLockPeak(): void {
+  peakScroll = { x: 0, y: 0 };
+}
 
 function installScrollArming() {
   if (typeof document === "undefined") return;
   const arm = () => {
-    armedScroll = {
-      ...readPageScrollOffsets(window, document),
-      at: performance.now(),
-    };
+    bumpPeakScroll(window, document);
   };
   document.addEventListener("scroll", arm, { capture: true, passive: true });
   document.addEventListener("pointerdown", arm, { capture: true, passive: true });
@@ -34,21 +41,18 @@ export function armPageScrollCapture(
   windowObject: ScrollWindow = window,
   documentObject: ScrollDocument = document,
 ): void {
-  armedScroll = {
-    ...readPageScrollOffsets(windowObject, documentObject),
-    at: performance.now(),
-  };
+  bumpPeakScroll(windowObject, documentObject);
 }
 
 export function resolveScrollLockSnapshot(
   windowObject: ScrollWindow,
   documentObject: ScrollDocument,
 ): { x: number; y: number } {
-  const now = performance.now();
-  if (armedScroll && now - armedScroll.at <= SCROLL_ARM_TTL_MS) {
-    return { x: armedScroll.x, y: armedScroll.y };
-  }
-  return readPageScrollOffsets(windowObject, documentObject);
+  const current = readPageScrollOffsets(windowObject, documentObject);
+  return {
+    x: Math.max(peakScroll.x, current.x),
+    y: Math.max(peakScroll.y, current.y),
+  };
 }
 
 export function readPageScrollOffsets(
@@ -112,6 +116,7 @@ export function lockPageScroll(
       documentElement.style.overscrollBehavior = previous.htmlOverscrollBehavior;
       windowObject.scrollTo({ left: x, top: y, behavior: "auto" });
       documentElement.style.scrollBehavior = previous.htmlScrollBehavior;
+      resetScrollLockPeak();
     },
   };
 }
