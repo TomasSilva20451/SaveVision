@@ -117,7 +117,7 @@ test.describe("Transações — mobile", () => {
   test("filtros em bottom sheet", async ({ page }) => {
     await page.goto("/transacoes");
     await page.getByRole("button", { name: "Filtrar movimentos" }).click();
-    const sheet = page.locator("dialog.bottom-sheet[open]");
+    const sheet = page.getByTestId("bottom-sheet");
     await expect(sheet.getByRole("heading", { name: "Filtros" })).toBeVisible();
     await sheet.getByRole("button", { name: "Fechar" }).click();
     await expect(sheet).toBeHidden();
@@ -127,7 +127,7 @@ test.describe("Transações — mobile", () => {
   test("filtros e nova transação fazem scroll até às ações", async ({ page }) => {
     await page.goto("/transacoes");
     await page.getByRole("button", { name: "Filtrar movimentos" }).click();
-    const sheet = page.locator("dialog.bottom-sheet[open]");
+    const sheet = page.getByTestId("bottom-sheet");
     const scroller = sheet.getByTestId("bottom-sheet-scroller");
     const filterScroll = await scroller.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
@@ -149,7 +149,7 @@ test.describe("Transações — mobile", () => {
     await sheet.getByRole("button", { name: "Fechar" }).click();
 
     await page.getByRole("button", { name: "Nova transação" }).click();
-    const transactionSheet = page.locator("dialog.bottom-sheet[open]");
+    const transactionSheet = page.getByTestId("bottom-sheet");
     const transactionScroll = await transactionSheet.getByTestId("bottom-sheet-scroller").evaluate((element) => {
       element.scrollTop = element.scrollHeight;
       return { scrollHeight: element.scrollHeight, clientHeight: element.clientHeight, scrollTop: element.scrollTop };
@@ -171,7 +171,7 @@ test.describe("Transações — mobile", () => {
   test("o painel completo acompanha o arrasto e um gesto curto não fecha", async ({ page }) => {
     await page.goto("/transacoes");
     await page.getByRole("button", { name: "Filtrar movimentos" }).click();
-    const sheet = page.locator("dialog.bottom-sheet[open]");
+    const sheet = page.getByTestId("bottom-sheet");
     const grab = sheet.locator(".bottom-sheet-grab");
     const box = await grab.boundingBox();
     expect(box).not.toBeNull();
