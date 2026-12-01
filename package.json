@@ -147,7 +147,8 @@
       "jsonata": ">=2.2.1",
       "minimatch": ">=11.0.1",
       "effect": ">=3.22.1 <4",
-      "cross-spawn": ">=7.1.0"
+      "cross-spawn": ">=7.1.0",
+      "glob": ">=14.0.6"
     }
   }
 }
