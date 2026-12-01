@@ -329,3 +329,10 @@ Screenshots pós-redesign: `docs/visual-audit/` (`pnpm audit:screenshots` com `p
 - Os gráficos preservam a animação visual suave de 900 ms; o ritmo de 200 ms aplica-se apenas às transições da interface.
 - Os `loading.tsx` preservam o mesmo shell, grelha de quatro KPI, painéis de gráfico/donut e superfícies da página final; o skeleton usa movimento discreto e respeita `prefers-reduced-motion`.
 - Portão validado: lint, typecheck, build, **323 testes unitários/integração** e **100 E2E**.
+
+## Painéis mobile consistentes (2026-12-01)
+
+- Adicionar conta, novo orçamento, nova despesa recorrente, nova receita, novo ativo/passivo e adicionar posição usam o mesmo `BottomSheet` das transações em ecrãs mobile.
+- O conteúdo longo tem scroll vertical próprio, respeita a área visível quando o teclado abre e pode ser fechado pelo puxador, backdrop ou tecla Escape.
+- Os botões redundantes «Fechar» foram removidos no mobile; no desktop mantêm-se os controlos explícitos dos painéis laterais.
+- Também foram uniformizados os painéis mobile de nova transação e filtros. Typecheck, build e os 7 testes do motor de gesto passaram; a suite completa ficou com 359 testes verdes e duas falhas externas a esta alteração (base de integração indisponível e um teste temporário em `src/tmp`).

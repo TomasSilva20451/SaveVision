@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { createTransferAction } from "@/lib/finance/actions";
 import {
@@ -17,22 +17,11 @@ import {
 import { FormReturnTo } from "@/components/ui/form-return-to";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { SideDrawer } from "@/components/ui/side-drawer";
+import { useMinWidthMd } from "@/components/ui/use-min-width-md";
 
 type AccountOption = { id: string; name: string };
 type CategoryOption = { id: string; name: string; nature: "NECESSARY" | "DISCRETIONARY" };
 type Suggestion = Extract<CategorizationActionResult, { ok: true }>["suggestion"];
-
-function useMinWidthMd() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia("(min-width: 768px)");
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia("(min-width: 768px)").matches,
-    () => false,
-  );
-}
 
 function SubmitButton({ label, className, form }: { label: string; className?: string; form?: string }) {
   const { pending } = useFormStatus();
@@ -150,9 +139,7 @@ export function NewTransactionDrawer({
             </h2>
             <p className="mt-1 text-sm text-slate-500">Regista uma operação financeira.</p>
           </div>
-          <button type="button" className={`${secondaryButtonClassName} min-h-11 shrink-0`} onClick={closeDrawer}>
-            Fechar
-          </button>
+          {isDesktop ? <button type="button" className={`${secondaryButtonClassName} min-h-11 shrink-0`} onClick={closeDrawer}>Fechar</button> : null}
         </div>
         <div className="flex shrink-0 flex-wrap gap-2 px-5 pb-3 pt-4">
           {(

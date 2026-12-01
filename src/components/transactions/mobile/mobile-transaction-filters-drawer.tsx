@@ -88,20 +88,13 @@ export function MobileTransactionFiltersDrawer({
         }
       >
         <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div className="flex items-start justify-between gap-3">
+          <div>
             <div>
               <h2 id={titleId} className="text-base font-semibold text-slate-900 dark:text-slate-50">
                 Filtros
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">Período, conta, categoria e tipo</p>
             </div>
-            <button
-              type="button"
-              className={`${secondaryButtonClassName} min-h-11 shrink-0 px-3 py-2 text-sm`}
-              onClick={() => setOpen(false)}
-            >
-              Fechar
-            </button>
           </div>
         </div>
         <form id={formId} method="get" className="px-4 py-4">
