@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { MonthFilterSelect } from "@/components/transactions/month-filter-select";
-import { BottomSheet, SheetFooter } from "@/components/ui/bottom-sheet";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { secondaryButtonClassName } from "@/components/ui/form-styles";
 
 const fieldClassName =
@@ -64,8 +64,29 @@ export function MobileTransactionFiltersDrawer({
           <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-blue-600 ring-2 ring-[var(--surface)]" />
         ) : null}
       </button>
-      <BottomSheet open={open} onClose={() => setOpen(false)} titleId={titleId} returnFocusRef={triggerRef}>
-        <div>
+      <BottomSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        titleId={titleId}
+        returnFocusRef={triggerRef}
+        footer={
+          <div className="flex items-center gap-3">
+            <button
+              type="submit"
+              form={formId}
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              Aplicar filtros
+            </button>
+            <Link
+              href="/transacoes"
+              className={`${secondaryButtonClassName} min-h-11 inline-flex flex-1 items-center justify-center`}
+            >
+              Limpar filtros
+            </Link>
+          </div>
+        }
+      >
         <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -137,21 +158,7 @@ export function MobileTransactionFiltersDrawer({
             </div>
           </div>
           {showReview ? <input type="hidden" name="review" value="1" /> : null}
-          <SheetFooter>
-            <div className="flex items-center gap-3">
-              <button type="submit" form={formId} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">
-                Aplicar filtros
-              </button>
-              <Link
-                href="/transacoes"
-                className={`${secondaryButtonClassName} min-h-11 inline-flex flex-1 items-center justify-center`}
-              >
-                Limpar filtros
-              </Link>
-            </div>
-          </SheetFooter>
         </form>
-        </div>
       </BottomSheet>
     </>
   );

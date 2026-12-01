@@ -136,8 +136,16 @@ test.describe("Transações — mobile", () => {
     if (filterScroll.scrollHeight > filterScroll.clientHeight) {
       expect(filterScroll.scrollTop).toBeGreaterThan(0);
     }
-    await expect(sheet.getByRole("button", { name: "Aplicar filtros" })).toBeVisible();
-    await expect(sheet.getByRole("link", { name: "Limpar filtros" })).toBeVisible();
+    const footer = sheet.getByTestId("bottom-sheet-footer");
+    await expect(footer.getByRole("button", { name: "Aplicar filtros" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Limpar filtros" })).toBeVisible();
+    await expect(
+      sheet.evaluate((element) => {
+        const scroller = element.querySelector('[data-testid="bottom-sheet-scroller"]');
+        const actions = element.querySelector('[data-testid="bottom-sheet-footer"]');
+        return Boolean(scroller && actions && !scroller.contains(actions));
+      }),
+    ).resolves.toBe(true);
     await sheet.getByRole("button", { name: "Fechar" }).click();
 
     await page.getByRole("button", { name: "Nova transação" }).click();
@@ -149,7 +157,9 @@ test.describe("Transações — mobile", () => {
     if (transactionScroll.scrollHeight > transactionScroll.clientHeight) {
       expect(transactionScroll.scrollTop).toBeGreaterThan(0);
     }
-    const submit = transactionSheet.getByRole("button", { name: "Registar despesa" });
+    const submit = transactionSheet.getByTestId("bottom-sheet-footer").getByRole("button", {
+      name: "Registar despesa",
+    });
     await expect(submit).toBeVisible();
     await submit.click();
     await expect(transactionSheet).toBeVisible();

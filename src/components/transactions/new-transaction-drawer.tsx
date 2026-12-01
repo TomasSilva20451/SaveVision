@@ -15,7 +15,7 @@ import {
   secondaryButtonClassName,
 } from "@/components/ui/form-styles";
 import { FormReturnTo } from "@/components/ui/form-return-to";
-import { BottomSheet, SheetFooter } from "@/components/ui/bottom-sheet";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { SideDrawer } from "@/components/ui/side-drawer";
 
 type AccountOption = { id: string; name: string };
@@ -329,26 +329,14 @@ export function NewTransactionDrawer({
                 </>
               ) : null}
             </div>
-            <SheetFooter>
-              <div
-                className={`flex gap-2 bg-[var(--surface)] ${
-                  isDesktop
-                    ? "shrink-0 justify-end border-t border-[var(--border)] px-5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
-                    : ""
-                }`}
-              >
-                {isDesktop ? (
-                  <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
-                    Cancelar
-                  </button>
-                ) : null}
-                <SubmitButton
-                  form={isDesktop ? undefined : formId}
-                  label={submitLabel}
-                  className={isDesktop ? undefined : "min-h-11 w-full justify-center"}
-                />
+            {isDesktop ? (
+              <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
+                  Cancelar
+                </button>
+                <SubmitButton label={submitLabel} />
               </div>
-            </SheetFooter>
+            ) : null}
           </form>
         )}
     </div>
@@ -367,7 +355,15 @@ export function NewTransactionDrawer({
       {isDesktop ? (
         <SideDrawer {...drawerShellProps}>{drawerBody}</SideDrawer>
       ) : (
-        <BottomSheet {...drawerShellProps} tall>
+        <BottomSheet
+          {...drawerShellProps}
+          tall
+          footer={
+            mode === "transfer" && accounts.length < 2 ? null : (
+              <SubmitButton form={formId} label={submitLabel} className="min-h-11 w-full justify-center" />
+            )
+          }
+        >
           {drawerBody}
         </BottomSheet>
       )}
