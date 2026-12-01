@@ -1,0 +1,46 @@
+import { describe, expect, it, vi } from "vitest";
+import { lockPageScroll } from "./bottom-sheet-scroll-lock";
+
+function style() {
+  return {
+    overflow: "visible",
+    position: "relative",
+    top: "1px",
+    left: "2px",
+    right: "3px",
+    width: "90%",
+    overscrollBehavior: "auto",
+    scrollBehavior: "smooth",
+  } as CSSStyleDeclaration;
+}
+
+describe("bloqueio da página por trás do bottom sheet", () => {
+  it("fixa a página na posição atual e restaura-a ao fechar", () => {
+    const bodyStyle = style();
+    const htmlStyle = style();
+    const scrollTo = vi.fn();
+    const windowObject = { scrollX: 12, scrollY: 480, scrollTo } as unknown as Window;
+    const documentObject = {
+      body: { style: bodyStyle },
+      documentElement: { style: htmlStyle },
+    } as unknown as Document;
+
+    const lock = lockPageScroll(windowObject, documentObject);
+
+    expect(lock).toMatchObject({ x: 12, y: 480 });
+    expect(bodyStyle.position).toBe("fixed");
+    expect(bodyStyle.top).toBe("-480px");
+    expect(bodyStyle.left).toBe("-12px");
+    expect(bodyStyle.overflow).toBe("hidden");
+    expect(htmlStyle.overscrollBehavior).toBe("none");
+
+    lock.release();
+
+    expect(bodyStyle.position).toBe("relative");
+    expect(bodyStyle.top).toBe("1px");
+    expect(bodyStyle.left).toBe("2px");
+    expect(bodyStyle.overflow).toBe("visible");
+    expect(htmlStyle.overscrollBehavior).toBe("auto");
+    expect(scrollTo).toHaveBeenCalledWith({ left: 12, top: 480, behavior: "auto" });
+  });
+});

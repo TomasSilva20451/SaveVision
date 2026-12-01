@@ -113,7 +113,6 @@ export function NewTransactionDrawer({
 
   function closeDrawer() {
     setOpen(false);
-    triggerRef.current?.focus();
   }
 
   const drawerShellProps = {

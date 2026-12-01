@@ -3,6 +3,7 @@
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { sheetDragOffset, sheetSettleMs, shouldDismissSheet } from "@/components/ui/bottom-sheet-gesture";
+import { lockPageScroll } from "@/components/ui/bottom-sheet-scroll-lock";
 
 type BottomSheetProps = {
   open: boolean;
@@ -117,15 +118,19 @@ export function BottomSheet({
     const scroller = scrollerRef.current;
     if (!layer || !scroller) return;
     const focusTarget = returnFocusRef?.current;
+    const pageScrollLock = lockPageScroll(window, document);
 
     closingRef.current = false;
+    layer.dataset.state = "open";
+    scroller.scrollTop = 0;
+    scroller.scrollLeft = 0;
+    if (panelRef.current) {
+      panelRef.current.style.transition = "none";
+      panelRef.current.style.transform = "translate3d(0, 0, 0)";
+      panelRef.current.dataset.sheetMotion = "open";
+    }
     fitLayerToVisualViewport(layer);
     panelRef.current?.focus({ preventScroll: true });
-
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
 
     let resizeFrame = 0;
     const fit = () => {
@@ -153,8 +158,6 @@ export function BottomSheet({
     scroller.addEventListener("focusin", onFocusIn);
 
     return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousHtmlOverflow;
       window.cancelAnimationFrame(resizeFrame);
       window.cancelAnimationFrame(dragFrameRef.current);
       window.clearTimeout(closeTimerRef.current);
@@ -162,7 +165,8 @@ export function BottomSheet({
       viewport?.removeEventListener("scroll", fit);
       window.removeEventListener("keydown", onKeyDown);
       scroller.removeEventListener("focusin", onFocusIn);
-      window.requestAnimationFrame(() => focusTarget?.focus());
+      pageScrollLock.release();
+      window.requestAnimationFrame(() => focusTarget?.focus({ preventScroll: true }));
     };
   }, [open, requestClose, returnFocusRef]);
 

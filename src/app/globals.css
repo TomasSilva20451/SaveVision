@@ -739,6 +739,7 @@ dialog.side-drawer::backdrop {
   overscroll-behavior-y: contain;
   touch-action: pan-y;
   scrollbar-gutter: stable;
+  overflow-anchor: none;
 }
 
 .bottom-sheet-footer {

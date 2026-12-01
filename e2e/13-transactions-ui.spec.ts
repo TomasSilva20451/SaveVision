@@ -168,6 +168,35 @@ test.describe("Transações — mobile", () => {
     await expect(page.getByRole("button", { name: "Nova transação" })).toBeFocused();
   });
 
+  test("bloqueia a página de fundo e nova transação abre sempre no topo", async ({ page }) => {
+    await page.goto("/transacoes");
+    await page.evaluate(() => {
+      document.body.style.minHeight = "220vh";
+      window.scrollTo(0, 480);
+    });
+    const backgroundScroll = await page.evaluate(() => window.scrollY);
+
+    await page.getByRole("button", { name: "Nova transação" }).click();
+    const sheet = page.getByTestId("bottom-sheet");
+    const scroller = sheet.getByTestId("bottom-sheet-scroller");
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
+    await expect.poll(() => page.evaluate(() => document.body.style.position)).toBe("fixed");
+    await expect.poll(() => page.evaluate(() => document.body.style.top)).toBe(`${-backgroundScroll}px`);
+
+    await scroller.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await scroller.locator("input, select, textarea").first().focus();
+    await expect.poll(() => page.evaluate(() => document.body.style.top)).toBe(`${-backgroundScroll}px`);
+
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(backgroundScroll);
+
+    await page.getByRole("button", { name: "Nova transação" }).click();
+    await expect.poll(() => page.getByTestId("bottom-sheet-scroller").evaluate((element) => element.scrollTop)).toBe(0);
+  });
+
   test("o painel completo acompanha o arrasto e um gesto curto não fecha", async ({ page }) => {
     await page.goto("/transacoes");
     await page.getByRole("button", { name: "Filtrar movimentos" }).click();
