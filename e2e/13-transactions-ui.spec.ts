@@ -119,7 +119,7 @@ test.describe("Transações — mobile", () => {
     await page.getByRole("button", { name: "Filtrar movimentos" }).click();
     const sheet = page.getByTestId("bottom-sheet");
     await expect(sheet.getByRole("heading", { name: "Filtros" })).toBeVisible();
-    await sheet.getByRole("button", { name: "Fechar" }).click();
+    await sheet.getByRole("button", { name: "Fechar", exact: true }).click();
     await expect(sheet).toBeHidden();
     await expect(page.getByRole("button", { name: "Filtrar movimentos" })).toBeFocused();
   });
@@ -146,7 +146,7 @@ test.describe("Transações — mobile", () => {
         return Boolean(scroller && actions && !scroller.contains(actions));
       }),
     ).resolves.toBe(true);
-    await sheet.getByRole("button", { name: "Fechar" }).click();
+    await sheet.getByRole("button", { name: "Fechar", exact: true }).click();
 
     await page.getByRole("button", { name: "Nova transação" }).click();
     const transactionSheet = page.getByTestId("bottom-sheet");
