@@ -121,7 +121,56 @@ function ShapeBody({ shape }: { shape: ContentLoadingShape }) {
     case "income":
       return <><KpiSkeletonGrid /><div className="grid min-w-0 gap-5 lg:grid-cols-5"><ChartSkeleton className="h-72 lg:col-span-3" /><ChartSkeleton className="h-72 lg:col-span-2" variant="donut" shimmerDelayMs={230} /></div><div className="grid gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,1fr)]"><TableSkeleton rows={8} cols={6} /><Surface className="min-h-[26rem]" delay={340}><Skeleton className="h-5 w-40" />{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="mt-5 h-12 w-full rounded-xl" />)}</Surface></div></>;
     case "analytics":
-      return <><Surface className="p-3"><div className="flex gap-3 overflow-hidden">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-9 w-28 shrink-0 rounded-xl" />)}</div></Surface><KpiSkeletonGrid /><div className="grid gap-5 lg:grid-cols-2"><ChartSkeleton className="h-80" /><ChartSkeleton className="h-80" variant="donut" shimmerDelayMs={230} /></div><div className="grid gap-5 lg:grid-cols-3"><Surface className="h-56" /><Surface className="h-56" delay={220} /><Surface className="h-56" delay={340} /></div></>;
+      return (
+        <>
+          <div className="md:hidden min-h-[calc(100dvh-8rem)] space-y-4" data-testid="mobile-analytics-skeleton">
+            <Surface className="p-4">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="mt-2 h-3 w-56 max-w-full" />
+              <Skeleton className="mt-3 h-3 w-40" />
+              <div className="mt-4 flex gap-2">
+                <Skeleton className="h-11 flex-1 rounded-xl" />
+                <Skeleton className="h-11 w-24 rounded-xl" />
+              </div>
+            </Surface>
+            <Surface className="p-2">
+              <div className="flex gap-2 overflow-hidden">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <Skeleton key={index} className="h-9 w-24 shrink-0 rounded-full" />
+                ))}
+              </div>
+            </Surface>
+            <Surface className="h-52 rounded-3xl" />
+            <Skeleton className="mx-auto h-3 w-20 rounded-full" />
+            <ChartSkeleton className="h-44 w-[88%] max-w-sm" shimmerDelayMs={120} />
+            <div className="grid grid-cols-2 gap-3">
+              <KpiSkeletonGrid count={4} />
+            </div>
+            <ChartSkeleton className="h-64" variant="donut" shimmerDelayMs={200} />
+            <Surface className="h-40" delay={180} />
+            <Surface className="h-36" delay={260} />
+          </div>
+          <div className="hidden md:block space-y-5">
+            <Surface className="p-3">
+              <div className="flex gap-3 overflow-hidden">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <Skeleton key={index} className="h-9 w-28 shrink-0 rounded-xl" />
+                ))}
+              </div>
+            </Surface>
+            <KpiSkeletonGrid />
+            <div className="grid gap-5 lg:grid-cols-2">
+              <ChartSkeleton className="h-80" />
+              <ChartSkeleton className="h-80" variant="donut" shimmerDelayMs={230} />
+            </div>
+            <div className="grid gap-5 lg:grid-cols-3">
+              <Surface className="h-56" />
+              <Surface className="h-56" delay={220} />
+              <Surface className="h-56" delay={340} />
+            </div>
+          </div>
+        </>
+      );
     case "assistant":
     case "chat-panel":
       return <Surface className="max-w-3xl min-h-[34rem]"><div className="flex justify-between gap-4"><div className="w-full"><Skeleton className="h-5 w-52" /><Skeleton className="mt-3 h-3 w-full" /><Skeleton className="mt-2 h-3 w-4/5" /></div><Skeleton className="h-8 w-24 shrink-0 rounded-full" /></div><Skeleton className="mt-7 h-24 w-full rounded-xl" /><div className="mt-3 flex flex-wrap gap-2">{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="h-9 w-40 rounded-xl" />)}</div><Skeleton className="mt-8 h-40 w-full rounded-2xl" /></Surface>;

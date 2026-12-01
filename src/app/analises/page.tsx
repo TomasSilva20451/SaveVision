@@ -13,11 +13,28 @@ import {
   getFinancialInsightsOverview,
   type AnalysisPeriod,
 } from "@/server/services/financial-insights";
+import type { MobileAnalyticsTabId } from "@/components/insights/analytics-shared";
+
+const MOBILE_VIEWS = new Set<MobileAnalyticsTabId>([
+  "overview",
+  "expenses",
+  "income",
+  "savings",
+  "patrimony",
+  "comparisons",
+  "trends",
+]);
 import { resolveWorkspaceContext } from "@/server/services/workspace-context";
 
-type PageProps = { searchParams: Promise<{ period?: string }> };
+type PageProps = { searchParams: Promise<{ period?: string; mobileView?: string }> };
 
-async function AnalisesContent({ period }: { period: AnalysisPeriod }) {
+async function AnalisesContent({
+  period,
+  mobileView,
+}: {
+  period: AnalysisPeriod;
+  mobileView: MobileAnalyticsTabId;
+}) {
   await ensureRequestDynamic();
   const user = await requireAuthenticatedUser();
   if (!user) redirect("/login");
@@ -50,7 +67,8 @@ async function AnalisesContent({ period }: { period: AnalysisPeriod }) {
         </div>
       }
       headerActions={
-        <form method="get" className="flex items-center gap-1">
+        <form method="get" className="hidden items-center gap-1 md:flex">
+          <input type="hidden" name="mobileView" value={mobileView} />
           <label htmlFor="analysis-period" className="sr-only">Período de análise</label>
           <select id="analysis-period" name="period" defaultValue={period} className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
             <option value="3">Últimos 3 meses</option>
@@ -62,7 +80,13 @@ async function AnalisesContent({ period }: { period: AnalysisPeriod }) {
         </form>
       }
     >
-      <AnalyticsDashboard analytics={overview.analytics} insights={overview.insights} />
+      <AnalyticsDashboard
+        analytics={overview.analytics}
+        insights={overview.insights}
+        period={period}
+        workspaceName={selected.name}
+        initialMobileTab={mobileView}
+      />
     </AppShell>
   );
 }
@@ -71,7 +95,9 @@ async function AnalisesInner({ searchParams }: PageProps) {
   const params = await searchParams;
   const requested = params.period as AnalysisPeriod;
   const period: AnalysisPeriod = (["3", "6", "12", "year"] as const).includes(requested) ? requested : "6";
-  return <AnalisesContent period={period} />;
+  const requestedView = params.mobileView as MobileAnalyticsTabId | undefined;
+  const mobileView = requestedView && MOBILE_VIEWS.has(requestedView) ? requestedView : "overview";
+  return <AnalisesContent period={period} mobileView={mobileView} />;
 }
 
 export default function AnalisesPage(props: PageProps) {

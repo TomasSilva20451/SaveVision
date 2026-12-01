@@ -20,7 +20,9 @@ import {
   YAxis,
 } from "recharts";
 import { InsightExplainButton } from "@/components/insights/insight-explain-button";
-import type { FinancialInsightsOverview } from "@/server/services/financial-insights";
+import { MobileAnalyticsDashboard } from "@/components/insights/mobile-analytics-dashboard";
+import type { AnalysisPeriod, FinancialInsightsOverview } from "@/server/services/financial-insights";
+import type { MobileAnalyticsTabId } from "@/components/insights/analytics-shared";
 import { formatEUR } from "@/lib/finance/money";
 import type { MetricTone } from "@/components/ui/finance-metric-card";
 import { AnimatedValue } from "@/components/ui/animated-value";
@@ -78,13 +80,36 @@ function KpiCard({ label, value, hint, icon, tone, chart }: { label: string; val
   return <section data-tone={tone} className="finance-metric-card min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)]"><div className="flex min-h-20 items-center gap-3"><span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${kpiIconTone[tone]}`}><Icon kind={icon}/></span><div className="min-w-0 flex-1"><p className="text-sm text-slate-500">{label}</p><p className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50"><AnimatedValue animationKey={`analytics-kpi:${label}`}>{value}</AnimatedValue></p><p className="mt-1 text-xs text-slate-500">{hint}</p></div>{chart ? <div className="hidden h-12 w-20 shrink-0 2xl:block">{chart}</div> : null}</div></section>;
 }
 
-export function AnalyticsDashboard({ analytics, insights }: { analytics: Analytics; insights: Insight[] }) {
+export function AnalyticsDashboard({
+  analytics,
+  insights,
+  period = "6",
+  workspaceName,
+  initialMobileTab = "overview",
+}: {
+  analytics: Analytics;
+  insights: Insight[];
+  period?: AnalysisPeriod;
+  workspaceName?: string;
+  initialMobileTab?: MobileAnalyticsTabId;
+}) {
   const [tab, setTab] = useState<TabId>("overview");
   const latestSaving = [...analytics.monthly].reverse().find((row) => row.savingsRate != null)?.savingsRate ?? null;
   const monthlyChart = analytics.monthly.map((row) => ({ ...row, incomeNumber: Number(row.income), expenseNumber: Number(row.expense), cashNumber: Number(row.cumulativeCashMovement) }));
   const categoryChart = analytics.categories.map((row) => ({ ...row, amountNumber: Number(row.amount) }));
 
-  return <div data-testid="financial-insights-page" className="space-y-4">
+  return (
+    <div data-testid="financial-insights-page" className="min-w-0 space-y-4">
+      {workspaceName ? (
+        <MobileAnalyticsDashboard
+          analytics={analytics}
+          insights={insights}
+          period={period}
+          workspaceName={workspaceName}
+          initialTab={initialMobileTab}
+        />
+      ) : null}
+    <div className="hidden md:block space-y-4" data-testid="desktop-analytics-dashboard">
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard label="Taxa de poupança" value={analytics.savingsRate == null ? "N/D" : `${analytics.savingsRate.toFixed(1)}%`} hint={analytics.savingsRateChangePoints == null ? "Sem período anterior comparável" : `${analytics.savingsRateChangePoints >= 0 ? "+" : ""}${analytics.savingsRateChangePoints.toFixed(1)} p.p. vs período anterior`} icon="saving" tone="income" chart={<Sparkline data={analytics.monthly.map((row) => row.savingsRate)} color="#0fa77a"/>}/>
       <KpiCard label="Despesa média diária" value={formatEUR(analytics.averageDailyExpense)} hint={`${analytics.observedDays} dias civis observados`} icon="daily" tone="accent" chart={<Sparkline data={analytics.monthly.map((row) => Number(row.expense))} color="#2f8df7"/>}/>
@@ -133,7 +158,9 @@ export function AnalyticsDashboard({ analytics, insights }: { analytics: Analyti
       <Card testId="analytics-homologous"><SectionTitle title="Comparação com período homólogo" subtitle="Mesmo intervalo do ano anterior."/><Homologous analytics={analytics}/></Card>
     </div> : null}
     </div>
-  </div>;
+    </div>
+  </div>
+  );
 }
 
 function Sparkline({ data, color }: { data: Array<number | null>; color: string }) {
