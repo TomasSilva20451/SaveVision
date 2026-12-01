@@ -10,7 +10,6 @@ describe("LoginMfaChallenge", () => {
   let resolveLoginMfaChallenge: typeof import("@/lib/auth/login-mfa-challenge").resolveLoginMfaChallenge;
   let consumeLoginMfaChallenge: typeof import("@/lib/auth/login-mfa-challenge").consumeLoginMfaChallenge;
   let revokeLoginMfaChallenge: typeof import("@/lib/auth/login-mfa-challenge").revokeLoginMfaChallenge;
-  let LOGIN_MFA_CHALLENGE_MS: number;
 
   let userId = "";
   let email = "";
@@ -30,7 +29,6 @@ describe("LoginMfaChallenge", () => {
     resolveLoginMfaChallenge = mod.resolveLoginMfaChallenge;
     consumeLoginMfaChallenge = mod.consumeLoginMfaChallenge;
     revokeLoginMfaChallenge = mod.revokeLoginMfaChallenge;
-    LOGIN_MFA_CHALLENGE_MS = mod.LOGIN_MFA_CHALLENGE_MS;
     const user = await db.user.findFirst({ select: { id: true, email: true } });
     if (!user) return;
     userId = user.id;

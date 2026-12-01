@@ -45,7 +45,10 @@ export function TotpOtpInput({
   const cells = useMemo(() => Array.from({ length: DIGITS }, (_, index) => value[index] ?? ""), [value]);
 
   const completeRef = useRef(onComplete);
-  completeRef.current = onComplete;
+
+  useEffect(() => {
+    completeRef.current = onComplete;
+  }, [onComplete]);
 
   const sync = useCallback(
     (next: string) => {
