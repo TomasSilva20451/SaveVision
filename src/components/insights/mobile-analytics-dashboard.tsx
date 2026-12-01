@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
   Area,
   AreaChart,
@@ -65,10 +65,6 @@ export function MobileAnalyticsDashboard({
   const searchParams = useSearchParams();
   const [tab, setTab] = useState<MobileAnalyticsTabId>(initialTab);
   const [exploreOpen, setExploreOpen] = useState(false);
-
-  useEffect(() => {
-    setTab(initialTab);
-  }, [initialTab]);
 
   const selectTab = useCallback(
     (next: MobileAnalyticsTabId) => {

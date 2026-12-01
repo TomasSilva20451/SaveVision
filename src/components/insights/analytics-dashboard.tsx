@@ -102,6 +102,7 @@ export function AnalyticsDashboard({
     <div data-testid="financial-insights-page" className="min-w-0 space-y-4">
       {workspaceName ? (
         <MobileAnalyticsDashboard
+          key={`${period}-${initialMobileTab}`}
           analytics={analytics}
           insights={insights}
           period={period}
