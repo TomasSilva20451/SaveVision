@@ -19,6 +19,7 @@ function installScrollArming() {
       at: performance.now(),
     };
   };
+  document.addEventListener("scroll", arm, { capture: true, passive: true });
   document.addEventListener("pointerdown", arm, { capture: true, passive: true });
   document.addEventListener("touchstart", arm, { capture: true, passive: true });
 }
@@ -28,6 +29,7 @@ if (typeof document !== "undefined") {
 }
 
 /** Usado em testes para simular o instante antes de abrir um painel. */
+
 export function armPageScrollCapture(
   windowObject: ScrollWindow = window,
   documentObject: ScrollDocument = document,

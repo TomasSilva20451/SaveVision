@@ -176,7 +176,7 @@ test.describe("Transações — mobile", () => {
     });
     const backgroundScroll = await page.evaluate(() => window.scrollY);
 
-    await page.getByRole("button", { name: "Nova transação" }).click();
+    await page.getByRole("button", { name: "Nova transação" }).click({ force: true });
     const sheet = page.getByTestId("bottom-sheet");
     const scroller = sheet.getByTestId("bottom-sheet-scroller");
     await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);

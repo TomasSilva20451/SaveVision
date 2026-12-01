@@ -5,7 +5,11 @@ import {
   findAccountInWorkspace,
   findCategoryInWorkspace,
 } from "@/server/repositories/account-guard";
-import { decimal } from "@/lib/finance/money";
+import {
+  civilDayRangeForInstant,
+  expenseAmountKey,
+  normalizeTransactionDescription,
+} from "@/lib/finance/transaction-duplicate";
 import {
   rememberTransactionCategorizationDecision,
   type CategorizationDecision,
@@ -71,7 +75,24 @@ export async function createExpense(
 
   await ensureDefaultCategories(workspaceId);
 
-  const amount = decimal(input.amount).abs().negated().toString();
+  const amount = expenseAmountKey(input.amount);
+  const description = normalizeTransactionDescription(input.description);
+  const { start, end } = civilDayRangeForInstant(input.occurredAt);
+
+  const duplicate = await db.transaction.findFirst({
+    where: {
+      workspaceId,
+      deletedAt: null,
+      type: "EXPENSE",
+      status: "COMPLETED",
+      accountId: input.accountId,
+      amount,
+      description,
+      occurredAt: { gte: start, lt: end },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  if (duplicate) return duplicate;
 
   const transaction = await db.transaction.create({
     data: {
@@ -82,7 +103,7 @@ export async function createExpense(
       status: "COMPLETED",
       amount,
       occurredAt: input.occurredAt,
-      description: input.description,
+      description,
       categoryId: input.categoryId,
     },
   });
@@ -92,7 +113,7 @@ export async function createExpense(
   await rememberTransactionCategorizationDecision({
     userId,
     workspaceId,
-    description: input.description,
+    description,
     transactionType: "EXPENSE",
     selectedCategoryId: input.categoryId,
     decision: input.categorization,

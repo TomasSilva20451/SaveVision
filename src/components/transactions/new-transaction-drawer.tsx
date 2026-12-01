@@ -23,8 +23,28 @@ type AccountOption = { id: string; name: string };
 type CategoryOption = { id: string; name: string; nature: "NECESSARY" | "DISCRETIONARY" };
 type Suggestion = Extract<CategorizationActionResult, { ok: true }>["suggestion"];
 
-function SubmitButton({ label, className, form }: { label: string; className?: string; form?: string }) {
+function FormPendingBridge({ onPendingChange }: { onPendingChange: (pending: boolean) => void }) {
   const { pending } = useFormStatus();
+  useEffect(() => {
+    onPendingChange(pending);
+  }, [onPendingChange, pending]);
+  return null;
+}
+
+function SubmitButton({
+  label,
+  className,
+  form,
+  pending: pendingOverride,
+}: {
+  label: string;
+  className?: string;
+  form?: string;
+  pending?: boolean;
+}) {
+  const { pending: formStatusPending } = useFormStatus();
+  const pending = pendingOverride ?? formStatusPending;
+
   return (
     <button
       type="submit"
@@ -58,6 +78,8 @@ export function NewTransactionDrawer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const requestSequence = useRef(0);
   const lastFingerprint = useRef("");
+  const [formPending, setFormPending] = useState(false);
+  const onFormPendingChange = useCallback((pending: boolean) => setFormPending(pending), []);
 
   const categoryOptions = useMemo(() => {
     const merged = new Map(categories.map((category) => [category.id, category]));
@@ -315,12 +337,13 @@ export function NewTransactionDrawer({
                 </>
               ) : null}
             </div>
+            <FormPendingBridge onPendingChange={onFormPendingChange} />
             {isDesktop ? (
               <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
                   Cancelar
                 </button>
-                <SubmitButton label={submitLabel} />
+                <SubmitButton label={submitLabel} pending={formPending} />
               </div>
             ) : null}
           </form>
@@ -346,7 +369,12 @@ export function NewTransactionDrawer({
           tall
           footer={
             mode === "transfer" && accounts.length < 2 ? null : (
-              <SubmitButton form={formId} label={submitLabel} className="min-h-11 w-full justify-center" />
+              <SubmitButton
+                form={formId}
+                label={submitLabel}
+                className="min-h-11 w-full justify-center"
+                pending={formPending}
+              />
             )
           }
         >

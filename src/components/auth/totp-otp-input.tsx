@@ -56,9 +56,7 @@ export function TotpOtpInput({
       setValue(digits);
       onValueChange?.(digits);
       if (digits.length === DIGITS) {
-        window.requestAnimationFrame(() => {
-          window.requestAnimationFrame(() => completeRef.current?.(digits));
-        });
+        completeRef.current?.(digits);
       }
     },
     [onValueChange],

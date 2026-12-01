@@ -57,11 +57,19 @@ export function LoginMfaTotpField({
     [action, formRef, pending],
   );
 
+  useEffect(() => {
+    if (totpDigits.length !== 6) return;
+    verifyTotp(totpDigits, "auto");
+  }, [totpDigits, verifyTotp]);
+
   const handleValueChange = useCallback(
     (digits: string) => {
       setTotpDigits(digits);
       onDigitsChange(digits);
-      if (digits.length < 6) setAwaitingVerify(false);
+      if (digits.length < 6) {
+        setAwaitingVerify(false);
+        lastAutoSubmittedRef.current = null;
+      }
     },
     [onDigitsChange],
   );

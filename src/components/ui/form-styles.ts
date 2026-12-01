@@ -1,5 +1,5 @@
 export const inputClassName =
-  "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-visible:ring-zinc-100/20";
+  "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base md:text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-visible:ring-zinc-100/20";
 
 export const labelClassName = "block text-sm font-medium text-zinc-800 dark:text-zinc-200";
 

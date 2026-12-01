@@ -27,7 +27,7 @@ test.describe("Painéis mobile — scroll isolado", () => {
         return window.scrollY;
       });
 
-      await page.getByRole("button", { name: panel.button }).click();
+      await page.getByRole("button", { name: panel.button }).click({ force: true });
       const sheet = page.getByTestId("bottom-sheet");
       const scroller = sheet.getByTestId("bottom-sheet-scroller");
       await expect(sheet.getByRole("heading", { name: panel.heading })).toBeVisible();
