@@ -19,7 +19,10 @@ export function MonthFilterSelect({
         const select = event.currentTarget;
         const form = select.form;
         if (!form) return;
-        const params = new URLSearchParams(new FormData(form));
+        const params = new URLSearchParams();
+        for (const [key, field] of new FormData(form).entries()) {
+          if (typeof field === "string" && field) params.set(key, field);
+        }
         params.set("period", select.value);
         window.location.assign(`${window.location.pathname}?${params.toString()}`);
       }}
