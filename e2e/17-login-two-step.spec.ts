@@ -46,6 +46,7 @@ test.describe("Login em duas etapas", () => {
     await page.getByRole("button", { name: "Continuar" }).click();
     const onMfa = await page.getByTestId("login-mfa-step").isVisible({ timeout: 5_000 }).catch(() => false);
     test.skip(!onMfa, "Maria sem MFA activo neste ambiente.");
+    await page.locator(".login-mfa-more-summary").click();
     await page.getByTestId("login-back").click();
     await expect(page.getByTestId("login-credentials-step")).toBeVisible();
     const cookies = await context.cookies();

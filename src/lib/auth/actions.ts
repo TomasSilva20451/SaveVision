@@ -263,7 +263,7 @@ export async function loginMfaAction(
       challengeToken: parsed.data.mfaChallengeToken,
       recoveryMode,
       mfaError: MFA_TOTP_INVALID_MESSAGE,
-      totpResetNonce: previous.totpResetNonce + 1,
+      totpResetNonce: previous.totpResetNonce,
     };
   }
 

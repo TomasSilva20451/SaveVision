@@ -96,6 +96,12 @@ export function LoginMfaStep({ state, action, pending, deviceIdRef }: LoginMfaSt
   );
 }
 
+function submitIntent(action: Dispatch<FormData>, fields: Record<string, string>) {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  action(data);
+}
+
 function TrackingLinks({
   state,
   action,
@@ -103,36 +109,44 @@ function TrackingLinks({
   state: MfaState;
   action: Dispatch<FormData>;
 }) {
+  const shared = { email: state.email, mfaChallengeToken: state.challengeToken };
+
   return (
-    <div className="login-mfa-links">
-      {!state.recoveryMode ? (
-        <form action={action}>
-          <input type="hidden" name="intent" value="toggle-recovery" />
-          <input type="hidden" name="recoveryMode" value="1" />
-          <input type="hidden" name="email" value={state.email} />
-          <input type="hidden" name="mfaChallengeToken" value={state.challengeToken} />
-          <button type="submit" className="login-text-link">
+    <details className="login-mfa-more">
+      <summary className="login-mfa-more-summary">Outras opções</summary>
+      <div className="login-mfa-links">
+        {!state.recoveryMode ? (
+          <button
+            type="button"
+            className="login-text-link"
+            data-testid="login-toggle-recovery"
+            onClick={() =>
+              submitIntent(action, { ...shared, intent: "toggle-recovery", recoveryMode: "1" })
+            }
+          >
             Utilizar código de recuperação
           </button>
-        </form>
-      ) : (
-        <form action={action}>
-          <input type="hidden" name="intent" value="toggle-recovery" />
-          <input type="hidden" name="recoveryMode" value="0" />
-          <input type="hidden" name="email" value={state.email} />
-          <input type="hidden" name="mfaChallengeToken" value={state.challengeToken} />
-          <button type="submit" className="login-text-link">
+        ) : (
+          <button
+            type="button"
+            className="login-text-link"
+            data-testid="login-toggle-totp"
+            onClick={() =>
+              submitIntent(action, { ...shared, intent: "toggle-recovery", recoveryMode: "0" })
+            }
+          >
             Voltar ao código TOTP
           </button>
-        </form>
-      )}
-      <form action={action}>
-        <input type="hidden" name="intent" value="cancel-mfa" />
-        <input type="hidden" name="mfaChallengeToken" value={state.challengeToken} />
-        <button type="submit" className="login-text-link" data-testid="login-back">
+        )}
+        <button
+          type="button"
+          className="login-text-link"
+          data-testid="login-back"
+          onClick={() => submitIntent(action, { intent: "cancel-mfa", mfaChallengeToken: state.challengeToken })}
+        >
           Voltar ao login
         </button>
-      </form>
-    </div>
+      </div>
+    </details>
   );
 }

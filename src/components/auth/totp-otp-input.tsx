@@ -9,6 +9,7 @@ import {
   useState,
   type ClipboardEvent,
   type KeyboardEvent,
+  type TouchEvent,
 } from "react";
 
 const DIGITS = 6;
@@ -43,24 +44,47 @@ export function TotpOtpInput({
 
   const cells = useMemo(() => Array.from({ length: DIGITS }, (_, index) => value[index] ?? ""), [value]);
 
+  const completeRef = useRef(onComplete);
+  completeRef.current = onComplete;
+
   const sync = useCallback(
     (next: string) => {
       const digits = next.replace(/\D/g, "").slice(0, DIGITS);
       setValue(digits);
       onValueChange?.(digits);
       if (digits.length === DIGITS) {
-        onComplete?.(digits);
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => completeRef.current?.(digits));
+        });
       }
     },
-    [onComplete, onValueChange],
+    [onValueChange],
   );
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, [shakeKey]);
+    if (disabled) return;
+    const t = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 80);
+    return () => window.clearTimeout(t);
+  }, [disabled, shakeKey]);
 
-  function focusInput() {
-    if (!disabled) inputRef.current?.focus();
+  useEffect(() => {
+    if (!invalid || status === "verifying") return;
+    const t = window.setTimeout(() => {
+      setValue("");
+      onValueChange?.("");
+    }, 480);
+    return () => window.clearTimeout(t);
+  }, [invalid, onValueChange, status]);
+
+  const focusInput = useCallback(() => {
+    if (disabled) return;
+    inputRef.current?.focus({ preventScroll: true });
+  }, [disabled]);
+
+  function onRootTouchStart(event: TouchEvent<HTMLDivElement>) {
+    if (disabled) return;
+    event.stopPropagation();
+    focusInput();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -80,7 +104,7 @@ export function TotpOtpInput({
     sync(text);
   }
 
-  const activeIndex = Math.min(value.length, DIGITS - 1);
+  const activeIndex = value.length >= DIGITS ? -1 : value.length;
 
   const rootClass = [
     "login-totp-root",
@@ -95,16 +119,19 @@ export function TotpOtpInput({
     <div
       className={rootClass}
       data-shake={shakeKey === "error" ? "1" : undefined}
-      onPointerDown={focusInput}
+      role="group"
+      aria-labelledby={`${inputId}-label`}
+      onTouchStart={onRootTouchStart}
+      onClick={focusInput}
     >
-      <label htmlFor={inputId} className="sr-only">
+      <label id={`${inputId}-label`} htmlFor={inputId} className="sr-only">
         Código de autenticação de seis dígitos
       </label>
       <div className="login-totp-cells" role="presentation" aria-hidden="true">
         {cells.map((char, index) => (
           <span
             key={index}
-            data-active={index === activeIndex && !disabled ? "true" : undefined}
+            data-active={activeIndex >= 0 && index === activeIndex && !disabled ? "true" : undefined}
             data-filled={char ? "true" : undefined}
             className="login-totp-cell"
           >
@@ -118,6 +145,7 @@ export function TotpOtpInput({
         name={name}
         type="text"
         inputMode="numeric"
+        maxLength={DIGITS}
         autoComplete="one-time-code"
         autoCapitalize="off"
         autoCorrect="off"
@@ -127,6 +155,7 @@ export function TotpOtpInput({
         disabled={disabled}
         value={value}
         onChange={(event) => sync(event.target.value)}
+        onInput={(event) => sync(event.currentTarget.value)}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
         aria-invalid={invalid || undefined}

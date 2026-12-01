@@ -39,7 +39,8 @@ test.describe("Screenshots login duas etapas", () => {
     await expect(page.getByTestId("login-mfa-error")).toBeVisible({ timeout: 8_000 });
     await page.screenshot({ path: path.join(outDir, "totp-error-desktop.png"), fullPage: true });
 
-    await page.getByRole("button", { name: "Utilizar código de recuperação" }).click();
+    await page.locator(".login-mfa-more-summary").click();
+    await page.getByTestId("login-toggle-recovery").click();
     await expect(page.getByTestId("login-recovery-field")).toBeVisible();
     await page.screenshot({ path: path.join(outDir, "recovery-desktop.png"), fullPage: true });
 
