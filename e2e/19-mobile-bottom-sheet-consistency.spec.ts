@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readPageScrollY, seedTallBackgroundScroll } from "./helpers/page-scroll";
 
 const mobile = { width: 390, height: 844 } as const;
 
@@ -21,14 +22,11 @@ test.describe("Painéis mobile — scroll isolado", () => {
   for (const panel of panels) {
     test(`${panel.heading} não desloca a página de fundo`, async ({ page }) => {
       await page.goto(panel.route);
-      const backgroundScroll = await page.evaluate(() => {
-        document.body.style.minHeight = "220vh";
-        window.scrollTo(0, 480);
-        return window.scrollY;
-      });
+      await seedTallBackgroundScroll(page);
 
       const openButton = page.getByRole("button", { name: panel.button });
       await openButton.scrollIntoViewIfNeeded();
+      const backgroundScroll = await readPageScrollY(page);
       await openButton.click();
       const sheet = page.getByTestId("bottom-sheet");
       const scroller = sheet.getByTestId("bottom-sheet-scroller");

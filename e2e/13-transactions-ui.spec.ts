@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readPageScrollY, seedTallBackgroundScroll } from "./helpers/page-scroll";
 
 const desktop = { width: 1440, height: 900 } as const;
 const mobile = { width: 390, height: 844 } as const;
@@ -170,14 +171,11 @@ test.describe("Transações — mobile", () => {
 
   test("bloqueia a página de fundo e nova transação abre sempre no topo", async ({ page }) => {
     await page.goto("/transacoes");
-    await page.evaluate(() => {
-      document.body.style.minHeight = "220vh";
-      window.scrollTo(0, 480);
-    });
-    const backgroundScroll = await page.evaluate(() => window.scrollY);
+    await seedTallBackgroundScroll(page);
 
     const openTransaction = page.getByRole("button", { name: "Nova transação" });
     await openTransaction.scrollIntoViewIfNeeded();
+    const backgroundScroll = await readPageScrollY(page);
     await openTransaction.click();
     const sheet = page.getByTestId("bottom-sheet");
     const scroller = sheet.getByTestId("bottom-sheet-scroller");
