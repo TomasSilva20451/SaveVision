@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readPageScrollY, seedTallBackgroundScroll } from "./helpers/page-scroll";
+import { installScrollProbe, readScrollProbe, seedTallBackgroundScroll } from "./helpers/page-scroll";
 
 const mobile = { width: 390, height: 844 } as const;
 
@@ -23,11 +23,12 @@ test.describe("Painéis mobile — scroll isolado", () => {
     test(`${panel.heading} não desloca a página de fundo`, async ({ page }) => {
       await page.goto(panel.route);
       await seedTallBackgroundScroll(page);
+      await installScrollProbe(page);
 
       const openButton = page.getByRole("button", { name: panel.button });
       await openButton.scrollIntoViewIfNeeded();
-      const backgroundScroll = await readPageScrollY(page);
       await openButton.click();
+      const backgroundScroll = await readScrollProbe(page);
       const sheet = page.getByTestId("bottom-sheet");
       const scroller = sheet.getByTestId("bottom-sheet-scroller");
       await expect(sheet.getByRole("heading", { name: panel.heading })).toBeVisible();

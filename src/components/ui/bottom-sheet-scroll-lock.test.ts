@@ -49,7 +49,7 @@ describe("bloqueio da página por trás do bottom sheet", () => {
     expect(scrollTo).toHaveBeenCalledWith({ left: 12, top: 480, behavior: "auto" });
   });
 
-  it("mantém o pico de scroll quando o clique rebenta a posição antes do lock", () => {
+  it("congela o scroll do pointerdown quando o clique rebenta a posição antes do lock", () => {
     resetScrollLockPeak();
     const bodyStyle = style();
     const htmlStyle = style();
@@ -70,6 +70,17 @@ describe("bloqueio da página por trás do bottom sheet", () => {
     expect(bodyStyle.top).toBe("-480px");
 
     lock.release();
+  });
+
+  it("não reutiliza um scroll antigo depois de o utilizador voltar para cima", () => {
+    resetScrollLockPeak();
+    const windowObject = { scrollX: 0, scrollY: 28, scrollTo: vi.fn() } as unknown as Window;
+    const documentObject = {
+      body: { style: style(), scrollTop: 0 },
+      documentElement: { style: style(), scrollTop: 0 },
+    } as unknown as Document;
+
+    expect(resolveScrollLockSnapshot(windowObject, documentObject)).toEqual({ x: 0, y: 28 });
   });
 
   it("usa o snapshot capturado à abertura quando a janela já rolou antes do lock", () => {

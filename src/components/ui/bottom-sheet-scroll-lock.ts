@@ -7,28 +7,36 @@ export type PageScrollLock = {
   release: () => void;
 };
 
-let peakScroll: { x: number; y: number } = { x: 0, y: 0 };
+/** O clique faz scroll antes do React pintar; guardamos a posição do pointerdown. */
+const FREEZE_MS = 700;
 
-function bumpPeakScroll(windowObject: ScrollWindow, documentObject: ScrollDocument) {
-  const current = readPageScrollOffsets(windowObject, documentObject);
-  peakScroll = {
-    x: Math.max(peakScroll.x, current.x),
-    y: Math.max(peakScroll.y, current.y),
-  };
+let frozenScroll: { x: number; y: number } | null = null;
+let frozenAt = 0;
+
+function rememberFrozen(windowObject: ScrollWindow, documentObject: ScrollDocument) {
+  frozenScroll = readPageScrollOffsets(windowObject, documentObject);
+  frozenAt = Date.now();
 }
 
 export function resetScrollLockPeak(): void {
-  peakScroll = { x: 0, y: 0 };
+  frozenScroll = null;
+  frozenAt = 0;
+}
+
+function frozenIsFresh(): boolean {
+  return frozenScroll !== null && Date.now() - frozenAt < FREEZE_MS;
 }
 
 function installScrollArming() {
   if (typeof document === "undefined") return;
   const arm = () => {
-    bumpPeakScroll(window, document);
+    rememberFrozen(window, document);
   };
-  document.addEventListener("scroll", arm, { capture: true, passive: true });
   document.addEventListener("pointerdown", arm, { capture: true, passive: true });
   document.addEventListener("touchstart", arm, { capture: true, passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") arm();
+  }, { capture: true });
 }
 
 if (typeof document !== "undefined") {
@@ -36,23 +44,19 @@ if (typeof document !== "undefined") {
 }
 
 /** Usado em testes para simular o instante antes de abrir um painel. */
-
 export function armPageScrollCapture(
   windowObject: ScrollWindow = window,
   documentObject: ScrollDocument = document,
 ): void {
-  bumpPeakScroll(windowObject, documentObject);
+  rememberFrozen(windowObject, documentObject);
 }
 
 export function resolveScrollLockSnapshot(
   windowObject: ScrollWindow,
   documentObject: ScrollDocument,
 ): { x: number; y: number } {
-  const current = readPageScrollOffsets(windowObject, documentObject);
-  return {
-    x: Math.max(peakScroll.x, current.x),
-    y: Math.max(peakScroll.y, current.y),
-  };
+  if (frozenIsFresh() && frozenScroll) return frozenScroll;
+  return readPageScrollOffsets(windowObject, documentObject);
 }
 
 export function readPageScrollOffsets(
@@ -80,6 +84,7 @@ export function lockPageScroll(
 ): PageScrollLock {
   const { body, documentElement } = documentObject;
   const { x, y } = snapshot ?? readPageScrollOffsets(windowObject, documentObject);
+  resetScrollLockPeak();
   const previous = {
     bodyOverflow: body.style.overflow,
     bodyPosition: body.style.position,
