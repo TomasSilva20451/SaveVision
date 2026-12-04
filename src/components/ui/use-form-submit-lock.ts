@@ -15,19 +15,22 @@ export function FormPendingBridge({ onPendingChange }: { onPendingChange: (pendi
 export function useFormSubmitLock(open: boolean) {
   const [armed, setArmed] = useState(false);
   const [formPending, setFormPending] = useState(false);
-  const onFormPendingChange = useCallback((pending: boolean) => setFormPending(pending), []);
-  const saving = armed || formPending;
+  const [prevOpen, setPrevOpen] = useState(open);
 
-  useEffect(() => {
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (!open) {
       setArmed(false);
       setFormPending(false);
     }
-  }, [open]);
+  }
 
-  useEffect(() => {
-    if (!formPending) setArmed(false);
-  }, [formPending]);
+  const onFormPendingChange = useCallback((pending: boolean) => {
+    setFormPending(pending);
+    if (!pending) setArmed(false);
+  }, []);
+
+  const saving = open && (armed || formPending);
 
   const armSubmit = useCallback(() => {
     setArmed(true);
