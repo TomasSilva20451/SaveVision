@@ -721,7 +721,6 @@ dialog.side-drawer::backdrop {
   border-radius: 1.25rem 1.25rem 0 0;
   background: var(--surface);
   box-shadow: 0 -12px 40px rgb(15 23 42 / 0.18);
-  will-change: transform;
 }
 
 .bottom-sheet-layer.bottom-sheet-tall .bottom-sheet-panel {
@@ -742,12 +741,13 @@ dialog.side-drawer::backdrop {
   overflow-anchor: none;
 }
 
-/* Safari iOS: evita zoom ao focar inputs com fonte < 16px */
-.bottom-sheet-body input:not([type="hidden"]),
-.bottom-sheet-body select,
-.bottom-sheet-body textarea {
-  font-size: 1rem;
-  line-height: 1.375rem;
+/* Safari iOS faz zoom se o campo tiver menos de 16px. 1rem não chega se a raiz for menor. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 .bottom-sheet-footer {

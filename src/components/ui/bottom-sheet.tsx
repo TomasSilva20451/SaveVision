@@ -118,6 +118,11 @@ export function BottomSheet({
     panel.dataset.sheetMotion = duration === 0 ? "instant" : "settle";
     panel.style.transition = duration === 0 ? "none" : `transform ${duration}ms cubic-bezier(0.32, 0.72, 0, 1)`;
     panel.style.transform = "translate3d(0, 0, 0)";
+    window.setTimeout(() => {
+      if (dragRef.current || closingRef.current) return;
+      panel.style.transition = "none";
+      panel.style.transform = "";
+    }, duration + 32);
   }, []);
 
   useLayoutEffect(() => {
@@ -142,7 +147,7 @@ export function BottomSheet({
     scroller.scrollLeft = 0;
     if (panelRef.current) {
       panelRef.current.style.transition = "none";
-      panelRef.current.style.transform = "translate3d(0, 0, 0)";
+      panelRef.current.style.transform = "";
       panelRef.current.dataset.sheetMotion = "open";
     }
     fitLayerToVisualViewport(layer);
@@ -164,7 +169,14 @@ export function BottomSheet({
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement) || !target.matches("input, textarea, select")) return;
-      window.setTimeout(() => target.scrollIntoView({ block: "nearest", inline: "nearest" }), 320);
+      window.setTimeout(() => {
+        const scrollerRect = scroller.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const above = targetRect.top - scrollerRect.top;
+        const below = targetRect.bottom - scrollerRect.bottom;
+        if (above < 8) scroller.scrollTop += above - 8;
+        else if (below > 8) scroller.scrollTop += below + 8;
+      }, 50);
     };
 
     const viewport = window.visualViewport;
