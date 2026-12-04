@@ -20,7 +20,7 @@ import {
   YAxis,
 } from "recharts";
 import { InsightExplainButton } from "@/components/insights/insight-explain-button";
-import { MobileAnalyticsDashboard } from "@/components/insights/mobile-analytics-dashboard";
+import { MobileAnalyticsDashboardLazy } from "@/components/insights/mobile-analytics-dashboard-lazy";
 import { useMinWidthMd } from "@/components/ui/use-min-width-md";
 import { filterApplyButtonClassName } from "@/components/ui/form-styles";
 import type { AnalysisPeriod, FinancialInsightsOverview } from "@/server/services/financial-insights";
@@ -104,7 +104,7 @@ export function AnalyticsDashboard({
   return (
     <div data-testid="financial-insights-page" className="min-w-0 space-y-4">
       {workspaceName && !desktop ? (
-        <MobileAnalyticsDashboard
+        <MobileAnalyticsDashboardLazy
           key={`${period}-${initialMobileTab}`}
           analytics={analytics}
           insights={insights}

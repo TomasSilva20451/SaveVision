@@ -14,9 +14,15 @@ type AnalyticsSnapCarouselProps = {
   "aria-label": string;
   children: ReactNode[];
   testId?: string;
+  slideClassName?: string;
 };
 
-export function AnalyticsSnapCarousel({ "aria-label": ariaLabel, children, testId }: AnalyticsSnapCarouselProps) {
+export function AnalyticsSnapCarousel({
+  "aria-label": ariaLabel,
+  children,
+  testId,
+  slideClassName = "w-[min(88vw,22rem)]",
+}: AnalyticsSnapCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const regionId = useId();
@@ -87,7 +93,7 @@ export function AnalyticsSnapCarousel({ "aria-label": ariaLabel, children, testI
             key={index}
             data-carousel-slide={index}
             aria-label={`Painel ${index + 1} de ${slideCount}`}
-            className="w-[min(88vw,22rem)] shrink-0 snap-center"
+            className={`${slideClassName} shrink-0 snap-center`}
           >
             {child}
           </article>

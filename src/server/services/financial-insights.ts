@@ -228,6 +228,8 @@ export async function getFinancialInsightsOverview(
   });
 
   const months = analysisMonths(year, month, period);
+  /** Tendência dos gráficos: pelo menos 6 meses mesmo em «Este mês». */
+  const chartMonths = period === "month" ? analysisMonths(year, month, "6") : months;
   const previousMonths = months.map((_, index) => {
     const first = months[0]!;
     return shiftMonth(first.year, first.month, index - months.length);
@@ -251,7 +253,7 @@ export async function getFinancialInsightsOverview(
   const firstMonth = months[0]!;
   const observedDays = Math.max(1, Math.floor((Date.UTC(year, month - 1, civil.day) - Date.UTC(firstMonth.year, firstMonth.month - 1, 1)) / 86_400_000) + 1);
 
-  const monthly = months.map((item) => {
+  const monthly = chartMonths.map((item) => {
     const rows = completed.filter((row) => isInstantInCivilMonth(row.occurredAt, item.year, item.month));
     const movements = rows.map(toMovement);
     const income = rows.filter((row) => row.type === "INCOME").reduce((sum, row) => sum.plus(row.amount.toString()), decimal(0));

@@ -71,7 +71,9 @@ test.describe("Fase 17c — análises financeiras", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
     await expect(page.getByTestId("mobile-analytics-carousel")).toBeVisible();
-    await expect(page.getByTestId("mobile-economic-summary")).toBeVisible();
+    await expect(page.getByTestId("mobile-expense-hero")).toBeVisible();
+    await expect(page.getByTestId("mobile-card-income")).toBeVisible();
+    await expect(page.getByTestId("mobile-card-net-flow")).toBeVisible();
   });
 
   test("E14 desktop mantém tabs clássicas", async ({ page }) => {

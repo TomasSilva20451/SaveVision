@@ -3,18 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { InsightExplainButton } from "@/components/insights/insight-explain-button";
 import {
   ANALYTICS_CHART_COLORS,
@@ -33,7 +22,7 @@ import {
   type MobileAnalyticsTabId,
 } from "@/components/insights/analytics-shared";
 import { AnalyticsSnapCarousel } from "@/components/insights/analytics-snap-carousel";
-import { AnalyticsPrivacyTooltip, AnalyticsPrivacyPercentTooltip } from "@/components/insights/analytics-privacy-tooltip";
+import { AnalyticsPrivacyTooltip } from "@/components/insights/analytics-privacy-tooltip";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AnimatedValue } from "@/components/ui/animated-value";
 import { formatEUR } from "@/lib/finance/money";
@@ -42,8 +31,10 @@ import { useReducedMotion } from "@/components/insights/use-reduced-motion";
 import {
   FintechAreaChart,
   FintechBarSpark,
+  MobileChartEmpty,
   NetFlowComparisonBars,
 } from "@/components/insights/mobile-fintech-charts";
+import { seriesHasValues } from "@/components/insights/mobile-chart-utils";
 import "@/components/insights/mobile-analytics.css";
 
 type MobileAnalyticsDashboardProps = {
@@ -94,6 +85,14 @@ export function MobileAnalyticsDashboard({
         cashNumber: Number(row.cumulativeCashMovement),
         savingsRate: row.savingsRate,
       })),
+    [analytics.monthly],
+  );
+
+  const savingsTrendRows = useMemo(
+    () =>
+      analytics.monthly
+        .filter((row) => row.savingsRate != null)
+        .map((row) => ({ label: row.label, savingsRate: row.savingsRate as number })),
     [analytics.monthly],
   );
 
@@ -149,7 +148,7 @@ export function MobileAnalyticsDashboard({
         collapsePills={tab === "overview"}
       />
 
-      {(tab === "overview" || tab === "expenses" || tab === "income" || tab === "comparisons") && (
+      {(tab === "expenses" || tab === "income" || tab === "comparisons") && (
         <MobileEconomicSummary
           analytics={analytics}
           resultTone={resultTone}
@@ -165,6 +164,7 @@ export function MobileAnalyticsDashboard({
           tab,
           analytics,
           monthlyResult,
+          savingsTrendRows,
           expenseChange,
           incomeChange,
           animate,
@@ -173,11 +173,13 @@ export function MobileAnalyticsDashboard({
           <AnalyticsSnapCarousel
             aria-label="Resumos de despesas, receitas, poupança e caixa"
             testId="mobile-analytics-carousel"
+            slideClassName={tab === "overview" ? "w-[min(94vw,26rem)]" : "w-[min(88vw,22rem)]"}
           >
             {buildCarouselSlides({
               tab,
               analytics,
               monthlyResult,
+              savingsTrendRows,
               expenseChange,
               incomeChange,
               animate,
@@ -186,9 +188,7 @@ export function MobileAnalyticsDashboard({
           </AnalyticsSnapCarousel>
         )}
 
-      {(tab === "overview" || tab === "expenses" || tab === "savings") && (
-        <MobileKpiGrid analytics={analytics} />
-      )}
+      {(tab === "expenses" || tab === "savings") && <MobileKpiGrid analytics={analytics} />}
 
       {tab === "expenses" && (
         <MobileExpenseDistribution
@@ -349,7 +349,7 @@ function MobileExpenseHero({
         <FintechAreaChart
           data={monthlyResult}
           dataKey="expenseNumber"
-          color="#64748b"
+          paletteKey="expense"
           animate={animate}
           animDuration={animDuration}
           className="mobile-analytics__chart-tall"
@@ -458,31 +458,15 @@ function MobileEconomicSummary({
           </dd>
         </div>
       </dl>
-      <div className="mt-4 h-28" role="img" aria-label="Evolução mensal do resultado económico">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={monthlyResult}>
-            <defs>
-              <linearGradient id="mobile-result-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#2f8df7" stopOpacity={0.35} />
-                <stop offset="1" stopColor="#2f8df7" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <XAxis dataKey="label" hide />
-            <YAxis hide />
-            <Tooltip content={<AnalyticsPrivacyTooltip />} />
-            <Area
-              type="monotone"
-              dataKey="resultNumber"
-              name="Resultado"
-              stroke="#2f8df7"
-              fill="url(#mobile-result-fill)"
-              strokeWidth={2}
-              isAnimationActive={animate}
-              animationDuration={animDuration}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+      <FintechAreaChart
+        data={monthlyResult}
+        dataKey="resultNumber"
+        paletteKey="cash"
+        animate={animate}
+        animDuration={animDuration}
+        className="mt-4 h-28"
+        summary="Evolução mensal do resultado económico"
+      />
     </section>
   );
 }
@@ -504,10 +488,161 @@ function CarouselCard({
   );
 }
 
+function MobileIncomeMiniCard({
+  analytics,
+  monthlyResult,
+  incomeChange,
+  animate,
+  animDuration,
+}: {
+  analytics: Analytics;
+  monthlyResult: Array<{ label: string; incomeNumber: number }>;
+  incomeChange: number | null;
+  animate: boolean;
+  animDuration: number;
+}) {
+  const incomeDelta =
+    incomeChange != null
+      ? Number(analytics.income) - Number(analytics.comparison.previous.income)
+      : null;
+  const deltaClass =
+    incomeDelta == null
+      ? "text-slate-500"
+      : incomeDelta >= 0
+        ? "text-emerald-600 dark:text-emerald-400"
+        : "text-rose-600";
+
+  return (
+    <article data-testid="mobile-card-income" className="mobile-analytics__mini-card">
+      <h3 className="mobile-analytics__hero-label">Rendimento</h3>
+      <p className="mobile-analytics__mini-card-value text-emerald-700 dark:text-emerald-300">
+        {formatEUR(analytics.income)}
+      </p>
+      {incomeDelta != null ? (
+        <p className={`text-[11px] font-semibold tabular-nums ${deltaClass}`}>
+          <span aria-hidden>{incomeDelta > 0 ? "▲" : incomeDelta < 0 ? "▼" : "•"}</span>{" "}
+          {formatEUR(String(Math.abs(incomeDelta)))}
+        </p>
+      ) : (
+        <p className="text-[11px] text-slate-500">Sem comparação</p>
+      )}
+      <div className="mobile-analytics__mini-card-chart">
+        <FintechBarSpark
+          data={monthlyResult}
+          dataKey="incomeNumber"
+          paletteKey="income"
+          summary={`Receitas por mês (${analytics.periodLabel}).`}
+          animate={animate}
+          animDuration={animDuration}
+        />
+      </div>
+    </article>
+  );
+}
+
+function MobileNetFlowMiniCard({ analytics }: { analytics: Analytics }) {
+  const resultTone = economicResultTone(analytics.economicResult);
+  const resultColor =
+    resultTone === "positive"
+      ? "text-emerald-700 dark:text-emerald-400"
+      : resultTone === "negative"
+        ? "text-rose-700 dark:text-rose-300"
+        : "";
+
+  return (
+    <article data-testid="mobile-card-net-flow" className="mobile-analytics__mini-card">
+      <h3 className="mobile-analytics__hero-label">Fluxo líquido</h3>
+      <p className={`mobile-analytics__mini-card-value ${resultColor}`}>{formatEUR(analytics.economicResult)}</p>
+      <NetFlowComparisonBars income={analytics.income} expense={analytics.expense} layout="inline" />
+    </article>
+  );
+}
+
+function MobileSavingsMiniCard({
+  analytics,
+  savingsTrendRows,
+  animate,
+  animDuration,
+}: {
+  analytics: Analytics;
+  savingsTrendRows: Array<{ label: string; savingsRate: number }>;
+  animate: boolean;
+  animDuration: number;
+}) {
+  return (
+    <article data-testid="mobile-card-savings" className="mobile-analytics__mini-card">
+      <h3 className="mobile-analytics__hero-label">Poupança</h3>
+      <p className="mobile-analytics__mini-card-value">
+        {analytics.savingsRate == null ? "N/D" : `${analytics.savingsRate.toFixed(1)}%`}
+      </p>
+      <p className="text-[11px] text-slate-500">
+        {analytics.savingsRateChangePoints == null
+          ? "Sem comparação"
+          : `${analytics.savingsRateChangePoints >= 0 ? "+" : ""}${analytics.savingsRateChangePoints.toFixed(1)} p.p.`}
+      </p>
+      <div className="mobile-analytics__mini-card-chart">
+        {savingsTrendRows.length > 0 ? (
+          <FintechAreaChart
+            data={savingsTrendRows}
+            dataKey="savingsRate"
+            paletteKey="savings"
+            animate={animate}
+            animDuration={animDuration}
+            className="h-16"
+            summary="Taxa de poupança por mês"
+            showGrid={false}
+          />
+        ) : (
+          <MobileChartEmpty message="Receitas necessárias para calcular a taxa." />
+        )}
+      </div>
+    </article>
+  );
+}
+
+function MobileCashMiniCard({
+  analytics,
+  monthlyResult,
+  animate,
+  animDuration,
+}: {
+  analytics: Analytics;
+  monthlyResult: Array<{ label: string; cashNumber: number }>;
+  animate: boolean;
+  animDuration: number;
+}) {
+  return (
+    <article data-testid="mobile-card-cashflow" className="mobile-analytics__mini-card">
+      <h3 className="mobile-analytics__hero-label">Caixa acum.</h3>
+      <p className="mobile-analytics__mini-card-value">
+        {formatEUR(analytics.monthly.at(-1)?.cumulativeCashMovement ?? "0")}
+      </p>
+      <p className="text-[11px] text-slate-500">Sem transferências internas</p>
+      <div className="mobile-analytics__mini-card-chart">
+        {seriesHasValues(monthlyResult, "cashNumber") ? (
+          <FintechAreaChart
+            data={monthlyResult}
+            dataKey="cashNumber"
+            paletteKey="cash"
+            animate={animate}
+            animDuration={animDuration}
+            className="h-16"
+            summary="Movimento acumulado de caixa."
+            showGrid={false}
+          />
+        ) : (
+          <MobileChartEmpty message="Sem movimento de caixa no intervalo." />
+        )}
+      </div>
+    </article>
+  );
+}
+
 function buildCarouselSlides({
   tab,
   analytics,
   monthlyResult,
+  savingsTrendRows,
   expenseChange,
   incomeChange,
   animate,
@@ -521,6 +656,7 @@ function buildCarouselSlides({
     incomeNumber: number;
     cashNumber: number;
   }>;
+  savingsTrendRows: Array<{ label: string; savingsRate: number }>;
   expenseChange: number | null;
   incomeChange: number | null;
   animate: boolean;
@@ -536,7 +672,7 @@ function buildCarouselSlides({
         <FintechAreaChart
           data={monthlyResult}
           dataKey="expenseNumber"
-          color="#64748b"
+          paletteKey="expense"
           animate={animate}
           animDuration={animDuration}
           summary={`Evolução de despesas em ${analytics.monthly.length} meses.`}
@@ -549,7 +685,44 @@ function buildCarouselSlides({
     );
   }
 
-  if (tab === "overview" || tab === "income" || tab === "comparisons") {
+  if (tab === "overview") {
+    slides.push(
+      <div key="overview-row-1" className="mobile-analytics__pair-grid">
+        <MobileIncomeMiniCard
+          analytics={analytics}
+          monthlyResult={monthlyResult}
+          incomeChange={incomeChange}
+          animate={animate}
+          animDuration={animDuration}
+        />
+        <MobileNetFlowMiniCard analytics={analytics} />
+      </div>,
+    );
+    const showSecondary =
+      savingsTrendRows.length > 0 ||
+      seriesHasValues(monthlyResult, "cashNumber") ||
+      analytics.savingsRate != null;
+    if (showSecondary) {
+      slides.push(
+        <div key="overview-row-2" className="mobile-analytics__pair-grid">
+          <MobileSavingsMiniCard
+            analytics={analytics}
+            savingsTrendRows={savingsTrendRows}
+            animate={animate}
+            animDuration={animDuration}
+          />
+          <MobileCashMiniCard
+            analytics={analytics}
+            monthlyResult={monthlyResult}
+            animate={animate}
+            animDuration={animDuration}
+          />
+        </div>,
+      );
+    }
+  }
+
+  if (tab === "income" || tab === "comparisons") {
     slides.push(
       <CarouselCard key="income" title="Rendimento" testId="mobile-card-income">
         <p className="mobile-analytics__card-value text-emerald-700 dark:text-emerald-400">
@@ -559,7 +732,7 @@ function buildCarouselSlides({
         <FintechBarSpark
           data={monthlyResult}
           dataKey="incomeNumber"
-          color="#2f8df7"
+          paletteKey="income"
           summary={`Receitas realizadas por mês (${analytics.periodLabel}).`}
           animate={animate}
           animDuration={animDuration}
@@ -572,7 +745,7 @@ function buildCarouselSlides({
     );
   }
 
-  if (tab === "overview") {
+  if (tab === "comparisons") {
     const resultTone = economicResultTone(analytics.economicResult);
     const resultColor =
       resultTone === "positive"
@@ -588,7 +761,7 @@ function buildCarouselSlides({
     );
   }
 
-  if (tab === "overview" || tab === "savings") {
+  if (tab === "savings") {
     slides.push(
       <CarouselCard key="savings" title="Poupança" testId="mobile-card-savings">
         <p className="text-2xl font-semibold tabular-nums">
@@ -600,12 +773,23 @@ function buildCarouselSlides({
             : `${analytics.savingsRateChangePoints >= 0 ? "+" : ""}${analytics.savingsRateChangePoints.toFixed(1)} p.p. vs período anterior`}
         </p>
         <p className="mt-2 text-xs text-slate-500">Taxa de poupança = resultado económico / receitas realizadas.</p>
-        <SavingsSparkline data={analytics.monthly} animate={animate} animDuration={animDuration} />
+        {savingsTrendRows.length > 0 ? (
+          <FintechAreaChart
+            data={savingsTrendRows}
+            dataKey="savingsRate"
+            paletteKey="savings"
+            animate={animate}
+            animDuration={animDuration}
+            summary="Evolução da taxa de poupança"
+          />
+        ) : (
+          <MobileChartEmpty message="Sem meses com receitas para calcular a taxa." />
+        )}
       </CarouselCard>,
     );
   }
 
-  if (tab === "overview" || tab === "comparisons" || tab === "trends") {
+  if (tab === "comparisons" || tab === "trends") {
     slides.push(
       <CarouselCard key="cashflow" title="Movimento de caixa" testId="mobile-card-cashflow">
         <p className="text-2xl font-semibold tabular-nums">
@@ -616,13 +800,13 @@ function buildCarouselSlides({
           <li>Receitas: {formatEUR(analytics.income)}</li>
           <li>Despesas: {formatEUR(analytics.expense)}</li>
         </ul>
-        <CompactArea
+        <FintechAreaChart
           data={monthlyResult}
           dataKey="cashNumber"
-          color="#2f8df7"
-          summary="Movimento acumulado de caixa por mês."
+          paletteKey="cash"
           animate={animate}
           animDuration={animDuration}
+          summary="Movimento acumulado de caixa por mês."
         />
       </CarouselCard>,
     );
@@ -660,94 +844,18 @@ function ChangeLine({
   );
 }
 
-function CompactArea({
-  data,
-  dataKey,
-  color,
-  summary,
-  animate,
-  animDuration,
-}: {
-  data: Array<{ label: string } & Record<string, string | number | null>>;
-  dataKey: string;
-  color: string;
-  summary: string;
-  animate: boolean;
-  animDuration: number;
-}) {
-  const values = data.map((row) => Number(row[dataKey] ?? 0));
-  if (!values.some((v) => v !== 0)) {
-    return <p className="text-xs text-slate-500">Sem dados para este período.</p>;
-  }
-  return (
-    <div className="h-24" role="img" aria-label={summary}>
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-          <XAxis dataKey="label" tick={{ fontSize: 9 }} interval="preserveStartEnd" />
-          <YAxis hide />
-          <Tooltip content={<AnalyticsPrivacyTooltip />} />
-          <Area
-            type="monotone"
-            dataKey={dataKey}
-            stroke={color}
-            fill={color}
-            fillOpacity={0.15}
-            strokeWidth={2}
-            isAnimationActive={animate}
-            animationDuration={animDuration}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-function SavingsSparkline({
-  data,
-  animate,
-  animDuration,
-}: {
-  data: Analytics["monthly"];
-  animate: boolean;
-  animDuration: number;
-}) {
-  const rows = data.filter((row) => row.savingsRate != null);
-  if (!rows.length) {
-    return <p className="text-xs text-slate-500">Sem meses com receitas para calcular a taxa.</p>;
-  }
-  return (
-    <div className="mt-2 h-24" role="img" aria-label="Evolução da taxa de poupança">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={rows}>
-          <XAxis dataKey="label" tick={{ fontSize: 9 }} />
-          <YAxis hide />
-          <Tooltip content={<AnalyticsPrivacyPercentTooltip />} />
-          <Area
-            dataKey="savingsRate"
-            name="Taxa de poupança"
-            stroke="#10a779"
-            fill="#10a77933"
-            strokeWidth={2}
-            isAnimationActive={animate}
-            animationDuration={animDuration}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
 function TopCategories({ rows, tone }: { rows: Analytics["categories"]; tone: "expense" }) {
   if (!rows.length) return <p className="text-xs text-slate-500">Sem categorias no período.</p>;
   return (
-    <ul className="space-y-1.5">
+    <ul className="space-y-1">
       {rows.slice(0, 3).map((row) => (
         <li key={row.id}>
-          <span className="block truncate">{row.name}</span>
-          <strong className={`tabular-nums ${tone === "expense" ? "text-rose-700 dark:text-rose-300" : ""}`}>
-            {formatEUR(row.amount)}
-          </strong>
+          <span className="tabular-nums">
+            {row.name} <span className="opacity-80">·</span>{" "}
+            <strong className={tone === "expense" ? "text-rose-700 dark:text-rose-300" : ""}>
+              {formatEUR(row.amount)}
+            </strong>
+          </span>
         </li>
       ))}
     </ul>
@@ -1000,35 +1108,24 @@ function MobilePatrimonyCard({
         <h3 className="sr-only">Evolução do património líquido</h3>
       )}
       {hasHistory ? (
-        <div className="mt-3 h-28" role="img" aria-label="Evolução do património líquido">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={snapshots.map((row) => ({
-                label: new Intl.DateTimeFormat("pt-PT", {
-                  month: "short",
-                  year: "2-digit",
-                  timeZone: "Europe/Lisbon",
-                })
-                  .format(new Date(row.date))
-                  .replace(".", ""),
-                netWorth: Number(row.netWorth),
-              }))}
-            >
-              <XAxis dataKey="label" hide />
-              <YAxis hide width={0} />
-              <Tooltip content={<AnalyticsPrivacyTooltip />} />
-              <Area
-                dataKey="netWorth"
-                name="Património líquido"
-                stroke="#2f8df7"
-                fill="#2f8df733"
-                strokeWidth={2}
-                isAnimationActive={animate}
-                animationDuration={animDuration}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        <FintechAreaChart
+          data={snapshots.map((row) => ({
+            label: new Intl.DateTimeFormat("pt-PT", {
+              month: "short",
+              year: "2-digit",
+              timeZone: "Europe/Lisbon",
+            })
+              .format(new Date(row.date))
+              .replace(".", ""),
+            netWorth: Number(row.netWorth),
+          }))}
+          dataKey="netWorth"
+          paletteKey="cash"
+          animate={animate}
+          animDuration={animDuration}
+          className="mt-3 h-28"
+          summary="Evolução do património líquido"
+        />
       ) : null}
       <Link href="/patrimonio" className="mt-3 inline-block text-sm font-semibold text-blue-600">
         Ver património

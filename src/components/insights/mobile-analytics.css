@@ -1,8 +1,21 @@
 /* Mobile /analises — hierarquia tipo fintech (Aurora, sem fundo preto) */
 
 .mobile-analytics {
-  --ma-card-radius: 1.5rem;
-  --ma-hero-radius: 1.75rem;
+  --ma-card-radius: 1.35rem;
+  --ma-hero-radius: 1.5rem;
+  --ma-chart-grid: rgb(148 163 184 / 0.22);
+  --ma-chart-compare-stroke: rgb(148 163 184 / 0.55);
+  --ma-chart-dot-ring: var(--surface);
+  --ma-chart-expense-stroke: #475569;
+  --ma-chart-income-stroke: #2f8df7;
+}
+
+.dark .mobile-analytics {
+  --ma-chart-grid: rgb(148 163 184 / 0.16);
+  --ma-chart-compare-stroke: rgb(148 163 184 / 0.45);
+  --ma-chart-dot-ring: rgb(30 35 45);
+  --ma-chart-expense-stroke: #f8fafc;
+  --ma-chart-income-stroke: #93c5fd;
 }
 
 .mobile-analytics__title {
@@ -86,21 +99,14 @@
 .mobile-analytics__hero {
   border-radius: var(--ma-hero-radius);
   border: 1px solid var(--border);
-  background: linear-gradient(
-    145deg,
-    rgb(255 255 255 / 0.92),
-    rgb(239 246 255 / 0.65)
-  );
-  padding: 1.25rem 1.15rem 1.1rem;
+  background: linear-gradient(165deg, rgb(248 250 252), rgb(241 245 249));
+  padding: 1.2rem 1.1rem 1rem;
   box-shadow: var(--shadow-card);
 }
 
 .dark .mobile-analytics__hero {
-  background: linear-gradient(
-    145deg,
-    rgb(30 41 59 / 0.55),
-    rgb(15 23 42 / 0.35)
-  );
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(165deg, rgb(36 39 48), rgb(22 25 32));
 }
 
 .mobile-analytics__hero-label {
@@ -165,8 +171,25 @@
   min-width: 0;
 }
 
+.mobile-analytics__chart-empty {
+  display: grid;
+  height: 5.5rem;
+  place-items: center;
+  border-radius: 0.85rem;
+  border: 1px dashed color-mix(in srgb, var(--border) 90%, transparent);
+  padding: 0.5rem;
+  text-align: center;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: rgb(100 116 139);
+}
+
+.dark .mobile-analytics__chart-empty {
+  color: rgb(148 163 184);
+}
+
 .mobile-analytics__chart-tall {
-  height: 6.75rem;
+  height: 7.25rem;
 }
 
 .mobile-analytics__fintech-card {
@@ -175,6 +198,74 @@
   background: var(--surface);
   padding: 1.1rem 1rem;
   box-shadow: var(--shadow-card);
+}
+
+.dark .mobile-analytics__fintech-card {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(165deg, rgb(34 37 46), rgb(24 27 34));
+}
+
+.mobile-analytics__pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.mobile-analytics__mini-card {
+  display: flex;
+  min-height: 11.5rem;
+  flex-direction: column;
+  border-radius: 1.15rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.85rem 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+
+.dark .mobile-analytics__mini-card {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(165deg, rgb(34 37 46), rgb(24 27 34));
+}
+
+.mobile-analytics__mini-card-value {
+  margin-top: 0.2rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-analytics__mini-card-chart {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.mobile-analytics__net-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem;
+  align-items: end;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.mobile-analytics__net-inline .mobile-analytics__net-bars {
+  height: 3.6rem;
+  margin-top: 0;
+  gap: 0.65rem;
+}
+
+.mobile-analytics__net-inline .mobile-analytics__net-bar {
+  width: 1.35rem;
+}
+
+.mobile-analytics__hero-cats li {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
 }
 
 .mobile-analytics__card-value {
