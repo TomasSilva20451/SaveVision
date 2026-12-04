@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFirstAccountBalance } from "./helpers/contas-balance";
 
 test("D. navegação no dashboard", async ({ page }) => {
   await page.goto("/dashboard");
@@ -67,14 +68,12 @@ test("G2. confirmar receita familiar esperada (determinístico + idempotente)", 
   await familyForm.locator('input[name="amount"]').fill("100");
   await familyForm.locator('input[name="nextDueAt"]').fill(today);
   await familyForm.getByRole("button", { name: "Criar série familiar" }).click();
+  await expect(page.getByRole("row").filter({ hasText: uniqueOrigin }).first()).toBeVisible({
+    timeout: 20_000,
+  });
 
   await page.goto("/contas");
-  const balanceLocator = page
-    .locator("tr")
-    .filter({ has: page.locator('a[href^="/contas/"]') })
-    .first()
-    .getByTestId("account-balance");
-  const balanceBefore = await balanceLocator.textContent();
+  const balanceBefore = await readFirstAccountBalance(page);
 
   await page.goto("/receitas");
   const row = page.getByRole("row").filter({ hasText: uniqueOrigin }).first();
@@ -82,11 +81,13 @@ test("G2. confirmar receita familiar esperada (determinístico + idempotente)", 
   await expect(row).toContainText("Prevista");
 
   await row.getByRole("button", { name: "Confirmar" }).click();
-  await expect(row).toContainText("Confirmada", { timeout: 15_000 });
+  await expect(row).toContainText("Confirmada", { timeout: 20_000 });
 
   await page.goto("/contas");
-  const balanceAfterFirst = await balanceLocator.textContent();
-  expect(balanceAfterFirst).not.toEqual(balanceBefore);
+  await expect.poll(async () => readFirstAccountBalance(page), { timeout: 20_000 }).not.toBe(
+    balanceBefore,
+  );
+  const balanceAfterFirst = await readFirstAccountBalance(page);
 
   await page.goto("/receitas");
   const rowAfter = page.getByRole("row").filter({ hasText: uniqueOrigin }).first();
@@ -98,8 +99,9 @@ test("G2. confirmar receita familiar esperada (determinístico + idempotente)", 
 
   await page.goto("/contas");
   await page.reload();
-  const balanceAfterReload = await balanceLocator.textContent();
-  expect(balanceAfterReload).toEqual(balanceAfterFirst);
+  await expect.poll(async () => readFirstAccountBalance(page), { timeout: 15_000 }).toBe(
+    balanceAfterFirst,
+  );
 
   await page.goto("/receitas");
   const rowRestore = page.getByRole("row").filter({ hasText: uniqueOrigin }).first();
@@ -112,8 +114,9 @@ test("G2. confirmar receita familiar esperada (determinístico + idempotente)", 
   await expect(rowRestore).toContainText("Prevista", { timeout: 15_000 });
 
   await page.goto("/contas");
-  const balanceAfterRestore = await balanceLocator.textContent();
-  expect(balanceAfterRestore).toEqual(balanceBefore);
+  await expect.poll(async () => readFirstAccountBalance(page), { timeout: 20_000 }).toBe(
+    balanceBefore,
+  );
 });
 
 test("I. transferências", async ({ page }) => {

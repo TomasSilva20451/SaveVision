@@ -28,10 +28,11 @@ test.describe("Transações — desktop", () => {
     await expect(month.locator("option")).toHaveCount(24);
     const previous = await month.locator("option").nth(1).getAttribute("value");
     expect(previous).toMatch(/^\d{4}-\d{2}$/);
-    await Promise.all([
-      page.waitForURL(new RegExp(`period=${previous}`)),
-      month.selectOption(previous!),
-    ]);
+    const periodPattern = new RegExp(
+      `period=${previous!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
+    );
+    await month.selectOption(previous!);
+    await expect(page).toHaveURL(periodPattern, { timeout: 20_000 });
     await expect(month).toHaveValue(previous!);
   });
 

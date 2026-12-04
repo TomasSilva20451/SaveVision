@@ -21,7 +21,9 @@ export function MonthFilterSelect({
       if (typeof field === "string" && field) params.set(key, field);
     }
     params.set("period", select.value);
-    router.push(`${window.location.pathname}?${params.toString()}`);
+    const nextUrl = `${window.location.pathname}?${params.toString()}`;
+    router.push(nextUrl);
+    router.refresh();
   };
 
   return (

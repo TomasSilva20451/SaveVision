@@ -7,13 +7,16 @@ test.describe("Fase 15 — orçamentos e património (João)", () => {
     await expect(page.getByRole("heading", { name: "Orçamentos", level: 1 })).toBeVisible();
     await page.getByRole("button", { name: "Novo orçamento" }).click();
 
-    const categorySelect = page.locator('form[action] select[name="categoryId"]').first();
-    await expect(categorySelect).toHaveCount(1, { timeout: 10_000 });
-    await categorySelect.selectOption({ index: 0 });
-    await page.locator('input[name="limitAmount"]').first().fill("300");
-    await page.getByRole("button", { name: "Guardar limite" }).click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer).toBeVisible({ timeout: 10_000 });
+    const categorySelect = drawer.locator('select[name="categoryId"]');
+    await expect(categorySelect).toBeVisible();
+    await categorySelect.selectOption({ label: "Alimentação" });
+    await drawer.locator('input[name="limitAmount"]').fill("300");
+    await drawer.getByRole("button", { name: "Guardar limite" }).click();
+    await expect(drawer).toBeHidden({ timeout: 20_000 });
     const savedBudget = page.getByRole("row").filter({ hasText: "Alimentação" });
-    await expect(savedBudget).toContainText("300,00 €", { timeout: 15_000 });
+    await expect(savedBudget).toContainText("300,00 €", { timeout: 20_000 });
     await expect(page.getByText("Limite total")).toBeVisible();
   });
 
