@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { primaryButtonClassName } from "@/components/ui/form-styles";
 
@@ -22,11 +23,11 @@ export function PendingSubmitButton({
 }: PendingSubmitButtonProps) {
   const { pending: inFormPending } = useFormStatus();
   const pending = saving || inFormPending;
+  const guardRef = useRef(false);
 
-  function armInteract() {
-    if (pending) return;
-    onArmSubmit?.();
-  }
+  useEffect(() => {
+    if (!pending) guardRef.current = false;
+  }, [pending]);
 
   return (
     <button
@@ -35,8 +36,13 @@ export function PendingSubmitButton({
       disabled={pending}
       aria-busy={pending}
       className={[primaryButtonClassName, pending ? "cursor-wait" : "", className].filter(Boolean).join(" ")}
-      onPointerDown={(event) => {
-        if (event.button === 0) armInteract();
+      onClick={(event) => {
+        if (guardRef.current || pending) {
+          event.preventDefault();
+          return;
+        }
+        guardRef.current = true;
+        onArmSubmit?.();
       }}
     >
       {pending ? (

@@ -53,7 +53,7 @@ export function NewBudgetDrawer({
         </div>
         {isDesktop ? <button type="button" className={secondaryButtonClassName} onClick={close}>Fechar</button> : null}
       </div>
-      <fieldset disabled={saving} className={isDesktop ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto border-0 p-0 px-5 py-5 disabled:opacity-100" : "grid gap-4 border-0 p-0 disabled:opacity-100"}>
+      <div className={isDesktop ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5" : "grid gap-4"}>
         <input type="hidden" name="year" value={year} />
         <input type="hidden" name="month" value={month} />
         <label className={labelClassName}>
@@ -63,7 +63,7 @@ export function NewBudgetDrawer({
           </select>
         </label>
         <label className={labelClassName}>Limite (EUR)<input name="limitAmount" required inputMode="decimal" className={inputClassName} /></label>
-      </fieldset>
+      </div>
       <FormPendingBridge onPendingChange={onFormPendingChange} />
       {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Guardar limite" saving={saving} onArmSubmit={armSubmit} /></div> : null}
     </form>

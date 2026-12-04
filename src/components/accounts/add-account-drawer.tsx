@@ -29,12 +29,12 @@ export function AddAccountDrawer() {
         </div>
         {isDesktop ? <button type="button" className={secondaryButtonClassName} onClick={close}>Fechar</button> : null}
       </div>
-      <fieldset disabled={saving} className={isDesktop ? "flex flex-1 flex-col gap-4 overflow-y-auto border-0 p-0 px-5 py-5 disabled:opacity-100" : "grid gap-4 border-0 p-0 disabled:opacity-100"}>
+      <div className={isDesktop ? "flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-5" : "grid gap-4"}>
         <label className={labelClassName}>Nome<input name="name" required className={inputClassName} autoFocus /></label>
         <label className={labelClassName}>Tipo<select name="type" className={inputClassName} defaultValue="CURRENT"><option value="CURRENT">Conta à ordem</option><option value="SAVINGS">Poupança</option><option value="CASH">Dinheiro</option><option value="INVESTMENT">Investimento</option><option value="OTHER">Outra</option></select></label>
         <label className={labelClassName}>Instituição<input name="institution" className={inputClassName} placeholder="Opcional" /></label>
         <label className={labelClassName}>Saldo inicial (EUR)<input name="openingBalance" defaultValue="0" required inputMode="decimal" className={inputClassName} /></label>
-      </fieldset>
+      </div>
       <FormPendingBridge onPendingChange={onFormPendingChange} />
       {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Criar conta" saving={saving} onArmSubmit={armSubmit} /></div> : null}
     </form>

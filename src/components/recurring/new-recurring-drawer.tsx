@@ -65,7 +65,7 @@ export function NewRecurringDrawer({
         </div>
         {isDesktop ? <button type="button" className={secondaryButtonClassName} onClick={close}>Fechar</button> : null}
       </div>
-      <fieldset disabled={saving} className={isDesktop ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto border-0 p-0 px-5 py-5 disabled:opacity-100" : "grid gap-4 border-0 p-0 disabled:opacity-100"}>
+      <div className={isDesktop ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5" : "grid gap-4"}>
         <label className={labelClassName}>Nome<input name="name" required className={inputClassName} placeholder="Internet" /></label>
         <label className={labelClassName}>Categoria<select name="categoryId" required className={inputClassName}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
         <label className={labelClassName}>Valor previsto (EUR)<input name="expectedAmount" required inputMode="decimal" className={inputClassName} /></label>
@@ -76,7 +76,7 @@ export function NewRecurringDrawer({
         <label className={labelClassName}>Dia do mês (mensal e superiores)<input name="dueDayOfMonth" type="number" min={1} max={31} placeholder="ex.: 5" className={inputClassName} /><span className="mt-1 block text-xs font-normal text-slate-500">Opcional. Se vazio, usa o dia da data de início. Ex.: 5 = vence todo dia 5; em fevereiro usa o último dia do mês se necessário.</span></label>
         <label className={labelClassName}>Conta do débito<select name="accountId" className={inputClassName} defaultValue={preferredAccountId}><option value="">—</option>{paymentAccounts.map((account) => <option key={account.id} value={account.id}>{paymentAccountLabel(account)}</option>)}</select><span className="mt-1 block text-xs font-normal text-slate-500">Cartão ou conta à ordem de onde sai o débito direto. Confirmar o próximo mês usa esta conta; meses já pagos não voltam a sair.</span></label>
         <label className={labelClassName}>Associar a empréstimo/passivo (opcional)<select name="linkedLiabilityId" className={inputClassName} data-testid="recurring-liability-link-create"><option value="">— Nenhum —</option>{liabilities.map((liability) => <option key={liability.id} value={liability.id}>{liability.title}</option>)}</select></label>
-      </fieldset>
+      </div>
       <FormPendingBridge onPendingChange={onFormPendingChange} />
       {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Criar recorrência" saving={saving} onArmSubmit={armSubmit} /></div> : null}
     </form>

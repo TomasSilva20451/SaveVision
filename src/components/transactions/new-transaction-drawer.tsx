@@ -158,12 +158,11 @@ export function NewTransactionDrawer({
             onSubmit={onFormSubmit}
           >
             <FormReturnTo to="/transacoes" />
-            <fieldset
-              disabled={saving}
+            <div
               className={
                 isDesktop
-                  ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto border-0 p-0 px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] disabled:opacity-100"
-                  : "flex flex-col gap-4 border-0 p-0 px-5 py-5 disabled:opacity-100"
+                  ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+                  : "flex flex-col gap-4 px-5 py-5"
               }
             >
               {mode === "transfer" ? (
@@ -303,7 +302,7 @@ export function NewTransactionDrawer({
                   <input type="hidden" name="aiSuggestionSource" value={suggestion.source} />
                 </>
               ) : null}
-            </fieldset>
+            </div>
             <FormPendingBridge onPendingChange={onFormPendingChange} />
             {isDesktop ? (
               <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
