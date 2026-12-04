@@ -51,9 +51,6 @@ export function MobileAccountStatement({
 
       <h1 className="mobile-account-statement__title">Operações</h1>
       <p className="sr-only">{accountName}</p>
-      <p className="sr-only" data-testid="account-statement-balance">
-        {formatEUR(balance)}
-      </p>
 
       <div className="mobile-account-statement__search-wrap">
         <span className="mobile-account-statement__search-icon" aria-hidden>

@@ -1,5 +1,11 @@
 # Progresso FinTwin
 
+## Extrato de conta mobile — #164 / #231 (2026-12-04)
+
+- `/contas/[id]`: layout mobile «Operações» (voltar, pesquisa local, cartão saldo, movimentos agrupados por dia estilo fintech); desktop com tabela estruturada.
+- Helpers `transaction-display.ts`; componentes em `src/components/accounts/mobile-account-statement.tsx`.
+- Commit `5c15cb0`; produção Vercel; E2E saldo via `data-testid="account-statement-balance"` único (sem duplicado sr-only).
+
 ## Plano de Poupança — Desafio 300 € (2026-10-29)
 
 - Branch `codex/savings-plan-300`: modelos Prisma (`SavingsPlan*`), migração `20261028220000_savings_plan`, motor `savings-plan-engine.ts`, activação atómica/idempotente, wizard `/planeamento`, detalhe `/planeamento/plano-poupanca/[id]`, cartão dashboard, alertas `SAVINGS_PLAN_*`.
