@@ -31,3 +31,7 @@ export function expenseAmountKey(amount: string): string {
 export function incomeAmountKey(amount: string): string {
   return decimal(amount).abs().toFixed(2);
 }
+
+export function transferAmountKey(amount: string): string {
+  return decimal(amount).abs().toFixed(2);
+}

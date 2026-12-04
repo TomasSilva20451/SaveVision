@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
 import { upsertBudgetLineAction } from "@/lib/finance/budget-actions";
 import {
   inputClassName,
@@ -11,17 +10,10 @@ import {
 } from "@/components/ui/form-styles";
 import { FormReturnTo } from "@/components/ui/form-return-to";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { SideDrawer } from "@/components/ui/side-drawer";
+import { FormPendingBridge, useFormSubmitLock } from "@/components/ui/use-form-submit-lock";
 import { useMinWidthMd } from "@/components/ui/use-min-width-md";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className={primaryButtonClassName} disabled={pending} aria-busy={pending}>
-      {pending ? "A guardar…" : "Guardar limite"}
-    </button>
-  );
-}
 
 export function NewBudgetDrawer({
   year,
@@ -38,12 +30,14 @@ export function NewBudgetDrawer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const isDesktop = useMinWidthMd();
   const close = () => setOpen(false);
+  const { saving, armSubmit, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
 
   const form = (
     <form
       id={formId}
       action={upsertBudgetLineAction}
       className={isDesktop ? "flex h-full min-h-0 flex-col" : "grid gap-4 px-5 pb-5"}
+      onSubmit={onFormSubmit}
     >
       <FormReturnTo to="/orcamentos" />
       <div
@@ -59,7 +53,7 @@ export function NewBudgetDrawer({
         </div>
         {isDesktop ? <button type="button" className={secondaryButtonClassName} onClick={close}>Fechar</button> : null}
       </div>
-      <div className={isDesktop ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5" : "grid gap-4"}>
+      <fieldset disabled={saving} className={isDesktop ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto border-0 p-0 px-5 py-5 disabled:opacity-100" : "grid gap-4 border-0 p-0 disabled:opacity-100"}>
         <input type="hidden" name="year" value={year} />
         <input type="hidden" name="month" value={month} />
         <label className={labelClassName}>
@@ -69,8 +63,9 @@ export function NewBudgetDrawer({
           </select>
         </label>
         <label className={labelClassName}>Limite (EUR)<input name="limitAmount" required inputMode="decimal" className={inputClassName} /></label>
-      </div>
-      {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close}>Cancelar</button><SubmitButton /></div> : null}
+      </fieldset>
+      <FormPendingBridge onPendingChange={onFormPendingChange} />
+      {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Guardar limite" saving={saving} onArmSubmit={armSubmit} /></div> : null}
     </form>
   );
 
@@ -82,7 +77,7 @@ export function NewBudgetDrawer({
       {isDesktop ? (
         <SideDrawer open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef}>{form}</SideDrawer>
       ) : (
-        <BottomSheet open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef} footer={<button type="submit" form={formId} className={`${primaryButtonClassName} min-h-11 w-full justify-center`}>Guardar limite</button>}>{form}</BottomSheet>
+        <BottomSheet open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef} footer={<PendingSubmitButton form={formId} label="Guardar limite" className="min-h-11 w-full justify-center" saving={saving} onArmSubmit={armSubmit} />}>{form}</BottomSheet>
       )}
     </>
   );

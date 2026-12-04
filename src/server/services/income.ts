@@ -22,6 +22,11 @@ import {
   type CategorizationDecision,
 } from "@/server/services/transaction-categorization-rules";
 import { appendAuditEvent } from "@/server/audit/audit-ledger";
+import {
+  civilDayRangeForInstant,
+  incomeAmountKey,
+  normalizeTransactionDescription,
+} from "@/lib/finance/transaction-duplicate";
 import { observeTransactionPersisted } from "@/lib/observability/finance-events";
 
 export async function createOneOffIncome(
@@ -49,7 +54,26 @@ export async function createOneOffIncome(
     if (!category) return null;
   }
 
-  const amount = decimal(input.amount).abs().toString();
+  const amount = incomeAmountKey(input.amount);
+  const description = normalizeTransactionDescription(input.description);
+  const { start, end } = civilDayRangeForInstant(input.occurredAt);
+
+  if (input.status === "COMPLETED") {
+    const duplicate = await db.transaction.findFirst({
+      where: {
+        workspaceId,
+        deletedAt: null,
+        type: "INCOME",
+        status: "COMPLETED",
+        accountId: account.id,
+        amount,
+        description,
+        occurredAt: { gte: start, lt: end },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    if (duplicate) return duplicate;
+  }
 
   const transaction = await db.transaction.create({
     data: {
@@ -60,7 +84,7 @@ export async function createOneOffIncome(
       status: input.status,
       amount,
       occurredAt: input.occurredAt,
-      description: input.description,
+      description,
       categoryId: input.categoryId,
     },
   });

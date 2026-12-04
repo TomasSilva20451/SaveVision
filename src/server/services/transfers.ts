@@ -1,4 +1,9 @@
 import { requireWorkspaceEditor } from "@/lib/auth/workspace-access";
+import {
+  civilDayRangeForInstant,
+  normalizeTransactionDescription,
+  transferAmountKey,
+} from "@/lib/finance/transaction-duplicate";
 import { db } from "@/lib/db";
 import { appendAuditEvent } from "@/server/audit/audit-ledger";
 import type { Prisma } from "@/generated/prisma/client";
@@ -21,14 +26,31 @@ export async function createTransferInTransaction(
     return { ok: false as const, reason: "same_account" as const };
   }
 
+  const amount = transferAmountKey(input.amount);
+  const description = normalizeTransactionDescription(input.description ?? "Transferência");
+  const { start, end } = civilDayRangeForInstant(input.occurredAt);
+
+  const duplicate = await tx.transfer.findFirst({
+    where: {
+      workspaceId,
+      fromAccountId: input.fromAccountId,
+      toAccountId: input.toAccountId,
+      amount,
+      description,
+      occurredAt: { gte: start, lt: end },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  if (duplicate) return { ok: true as const, transfer: duplicate };
+
   const created = await tx.transfer.create({
     data: {
       workspaceId,
       fromAccountId: input.fromAccountId,
       toAccountId: input.toAccountId,
-      amount: input.amount,
+      amount,
       occurredAt: input.occurredAt,
-      description: input.description,
+      description,
       createdByUserId: userId,
     },
   });
@@ -41,9 +63,9 @@ export async function createTransferInTransaction(
         userId,
         type: "TRANSFER",
         status: "COMPLETED",
-        amount: `-${input.amount}`,
+        amount: `-${amount}`,
         occurredAt: input.occurredAt,
-        description: input.description ?? "Transferência",
+        description,
         transferId: created.id,
       },
       {
@@ -52,9 +74,9 @@ export async function createTransferInTransaction(
         userId,
         type: "TRANSFER",
         status: "COMPLETED",
-        amount: input.amount,
+        amount,
         occurredAt: input.occurredAt,
-        description: input.description ?? "Transferência",
+        description,
         transferId: created.id,
       },
     ],

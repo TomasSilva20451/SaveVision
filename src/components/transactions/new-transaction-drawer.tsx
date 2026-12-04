@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
 import { createTransferAction } from "@/lib/finance/actions";
 import {
   suggestTransactionCategorizationAction,
@@ -16,47 +15,14 @@ import {
 } from "@/components/ui/form-styles";
 import { FormReturnTo } from "@/components/ui/form-return-to";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { SideDrawer } from "@/components/ui/side-drawer";
+import { FormPendingBridge, useFormSubmitLock } from "@/components/ui/use-form-submit-lock";
 import { useMinWidthMd } from "@/components/ui/use-min-width-md";
 
 type AccountOption = { id: string; name: string };
 type CategoryOption = { id: string; name: string; nature: "NECESSARY" | "DISCRETIONARY" };
 type Suggestion = Extract<CategorizationActionResult, { ok: true }>["suggestion"];
-
-function FormPendingBridge({ onPendingChange }: { onPendingChange: (pending: boolean) => void }) {
-  const { pending } = useFormStatus();
-  useEffect(() => {
-    onPendingChange(pending);
-  }, [onPendingChange, pending]);
-  return null;
-}
-
-function SubmitButton({
-  label,
-  className,
-  form,
-  pending: pendingOverride,
-}: {
-  label: string;
-  className?: string;
-  form?: string;
-  pending?: boolean;
-}) {
-  const { pending: formStatusPending } = useFormStatus();
-  const pending = pendingOverride ?? formStatusPending;
-
-  return (
-    <button
-      type="submit"
-      form={form}
-      className={className ? `${primaryButtonClassName} ${className}` : primaryButtonClassName}
-      disabled={pending}
-      aria-busy={pending}
-    >
-      {pending ? "A guardar…" : label}
-    </button>
-  );
-}
 
 export function NewTransactionDrawer({
   accounts,
@@ -78,8 +44,7 @@ export function NewTransactionDrawer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const requestSequence = useRef(0);
   const lastFingerprint = useRef("");
-  const [formPending, setFormPending] = useState(false);
-  const onFormPendingChange = useCallback((pending: boolean) => setFormPending(pending), []);
+  const { saving, armSubmit, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
 
   const categoryOptions = useMemo(() => {
     const merged = new Map(categories.map((category) => [category.id, category]));
@@ -190,13 +155,15 @@ export function NewTransactionDrawer({
               mode === "expense" ? createExpenseAction : mode === "income" ? createIncomeAction : createTransferAction
             }
             className={isDesktop ? "flex min-h-0 flex-1 flex-col" : "flex flex-col"}
+            onSubmit={onFormSubmit}
           >
             <FormReturnTo to="/transacoes" />
-            <div
+            <fieldset
+              disabled={saving}
               className={
                 isDesktop
-                  ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-                  : "flex flex-col gap-4 px-5 py-5"
+                  ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto border-0 p-0 px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] disabled:opacity-100"
+                  : "flex flex-col gap-4 border-0 p-0 px-5 py-5 disabled:opacity-100"
               }
             >
               {mode === "transfer" ? (
@@ -336,14 +303,14 @@ export function NewTransactionDrawer({
                   <input type="hidden" name="aiSuggestionSource" value={suggestion.source} />
                 </>
               ) : null}
-            </div>
+            </fieldset>
             <FormPendingBridge onPendingChange={onFormPendingChange} />
             {isDesktop ? (
               <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <button type="button" className={secondaryButtonClassName} onClick={closeDrawer}>
+                <button type="button" className={secondaryButtonClassName} onClick={closeDrawer} disabled={saving}>
                   Cancelar
                 </button>
-                <SubmitButton label={submitLabel} pending={formPending} />
+                <PendingSubmitButton label={submitLabel} saving={saving} onArmSubmit={armSubmit} />
               </div>
             ) : null}
           </form>
@@ -369,11 +336,12 @@ export function NewTransactionDrawer({
           tall
           footer={
             mode === "transfer" && accounts.length < 2 ? null : (
-              <SubmitButton
+              <PendingSubmitButton
                 form={formId}
                 label={submitLabel}
                 className="min-h-11 w-full justify-center"
-                pending={formPending}
+                saving={saving}
+                onArmSubmit={armSubmit}
               />
             )
           }
