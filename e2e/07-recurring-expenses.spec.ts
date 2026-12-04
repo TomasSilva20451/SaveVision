@@ -26,6 +26,33 @@ async function expectRecurringRow(page: import("@playwright/test").Page, name: s
   return row;
 }
 
+async function submitNewRecurring(
+  page: import("@playwright/test").Page,
+  form: import("@playwright/test").Locator,
+) {
+  await form.getByRole("button", { name: "Criar recorrência" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden({ timeout: 25_000 });
+}
+
+/** Após server action, a lista pode atrasar; recarrega até a série aparecer (CI). */
+async function waitForRecurringListed(page: import("@playwright/test").Page, name: string) {
+  await expect
+    .poll(
+      async () => {
+        const count = await recorrenciasSection(page).getByText(name).count();
+        if (count > 0) return count;
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await expect(page.getByRole("navigation", { name: "Estado das recorrências" })).toBeVisible({
+          timeout: 30_000,
+        });
+        return recorrenciasSection(page).getByText(name).count();
+      },
+      { timeout: 45_000, intervals: [500, 1000, 2000] },
+    )
+    .toBeGreaterThan(0);
+  await expectRecurringRow(page, name);
+}
+
 function parseBalance(text: string | null): number {
   if (!text) return NaN;
   const normalized = text.replace(/\s/g, "").replace(",", ".").replace(/[^\d.-]/g, "");
@@ -48,23 +75,8 @@ test.describe("Fase 17a — despesas recorrentes (João)", () => {
     await form.locator('select[name="categoryId"]').selectOption({ index: 1 });
     await form.locator('input[name="expectedAmount"]').fill("45");
     await form.locator('select[name="frequency"]').selectOption("MONTHLY");
-    await form.getByRole("button", { name: "Criar recorrência" }).click();
-    await expectRecurringRow(page, name);
-
-    const listed = recorrenciasSection(page).getByText(name);
-    await expect
-      .poll(
-        async () => {
-          if ((await listed.count()) > 0) return 1;
-          await page.reload({ waitUntil: "networkidle" });
-          await expect(page.getByRole("navigation", { name: "Estado das recorrências" })).toBeVisible({
-            timeout: 30_000,
-          });
-          return recorrenciasSection(page).getByText(name).count();
-        },
-        { timeout: 45_000, intervals: [500, 1000, 2000] },
-      )
-      .toBeGreaterThan(0);
+    await submitNewRecurring(page, form);
+    await waitForRecurringListed(page, name);
   });
 
   test("E3–E5 confirmar pagamento e saldo (47 € efetivos)", async ({ page }) => {
@@ -77,8 +89,8 @@ test.describe("Fase 17a — despesas recorrentes (João)", () => {
     await form.locator('select[name="categoryId"]').selectOption({ index: 1 });
     await form.locator('input[name="expectedAmount"]').fill("45");
     await form.locator('select[name="frequency"]').selectOption("MONTHLY");
-    await form.getByRole("button", { name: "Criar recorrência" }).click();
-    await expectRecurringRow(page, name);
+    await submitNewRecurring(page, form);
+    await waitForRecurringListed(page, name);
     await page.reload();
 
     const { menu } = await openSeriesActions(page, name);
@@ -120,8 +132,8 @@ test.describe("Fase 17a — despesas recorrentes (João)", () => {
     await form.locator('select[name="categoryId"]').selectOption({ index: 1 });
     await form.locator('input[name="expectedAmount"]').fill("12");
     await form.locator('select[name="frequency"]').selectOption("MONTHLY");
-    await form.getByRole("button", { name: "Criar recorrência" }).click();
-    await expectRecurringRow(page, name);
+    await submitNewRecurring(page, form);
+    await waitForRecurringListed(page, name);
     await page.reload();
 
     const { row, menu } = await openSeriesActions(page, name);
@@ -158,8 +170,8 @@ test.describe("Fase 17a — despesas recorrentes (João)", () => {
     await form.locator('select[name="categoryId"]').selectOption({ index: 1 });
     await form.locator('input[name="expectedAmount"]').fill("10");
     await form.locator('select[name="frequency"]').selectOption("MONTHLY");
-    await form.getByRole("button", { name: "Criar recorrência" }).click();
-    await expectRecurringRow(jPage, name);
+    await submitNewRecurring(jPage, form);
+    await waitForRecurringListed(jPage, name);
 
     const mPage = await maria.newPage();
     await mPage.goto("/despesas-recorrentes");
