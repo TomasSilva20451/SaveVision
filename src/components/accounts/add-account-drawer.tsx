@@ -16,11 +16,11 @@ export function AddAccountDrawer() {
   const formId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const isDesktop = useMinWidthMd();
-  const { saving, armSubmit, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
+  const { saving, armSubmit, resetArmed, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
 
   const close = () => setOpen(false);
   const form = (
-    <form id={formId} action={createAccountAction} className={isDesktop ? "flex h-full min-h-0 flex-col" : "grid gap-4 px-5 pb-5"} onSubmit={onFormSubmit}>
+    <form id={formId} action={createAccountAction} className={isDesktop ? "flex h-full min-h-0 flex-col" : "grid gap-4 px-5 pb-5"} onSubmit={onFormSubmit} onInvalid={resetArmed}>
       <FormReturnTo to="/contas" />
       <div className={isDesktop ? "flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4" : "sticky top-0 z-10 -mx-5 border-b border-[var(--border)] bg-[var(--surface)] px-5 pb-3 pt-1"}>
         <div>
@@ -36,7 +36,7 @@ export function AddAccountDrawer() {
         <label className={labelClassName}>Saldo inicial (EUR)<input name="openingBalance" defaultValue="0" required inputMode="decimal" className={inputClassName} /></label>
       </div>
       <FormPendingBridge onPendingChange={onFormPendingChange} />
-      {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Criar conta" saving={saving} onArmSubmit={armSubmit} /></div> : null}
+      {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Criar conta" saving={saving} onArmSubmit={armSubmit} onSubmitAborted={resetArmed} /></div> : null}
     </form>
   );
 
@@ -45,7 +45,7 @@ export function AddAccountDrawer() {
       <button ref={triggerRef} type="button" className={primaryButtonClassName} onClick={() => setOpen(true)}>
         + Adicionar conta
       </button>
-      {isDesktop ? <SideDrawer open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef}>{form}</SideDrawer> : <BottomSheet open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef} footer={<PendingSubmitButton form={formId} label="Criar conta" className="min-h-11 w-full justify-center" saving={saving} onArmSubmit={armSubmit} />}>{form}</BottomSheet>}
+      {isDesktop ? <SideDrawer open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef}>{form}</SideDrawer> : <BottomSheet open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef} footer={<PendingSubmitButton form={formId} label="Criar conta" className="min-h-11 w-full justify-center" saving={saving} onArmSubmit={armSubmit} onSubmitAborted={resetArmed} />}>{form}</BottomSheet>}
     </>
   );
 }

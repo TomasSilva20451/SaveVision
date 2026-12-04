@@ -236,18 +236,25 @@ export async function createExpenseAction(formData: FormData): Promise<void> {
   const { selected } = await workspaceOrAbort(user.id);
   if (!selected) return;
 
-  const created = await createExpense(user.id, selected.id, {
-    accountId: String(formData.get("accountId")),
-    amount: String(formData.get("amount")),
-    description: String(formData.get("description")),
-    categoryId: String(formData.get("categoryId") || "") || undefined,
-    occurredAt: formData.get("occurredAt")
-      ? civilDateIsoToInstant(String(formData.get("occurredAt")))
-      : new Date(),
-    categorization: categorizationFrom(formData),
-  });
-
   const target = flashPath(formData, EXPENSE_PATH);
+  let created;
+  try {
+    created = await createExpense(user.id, selected.id, {
+      accountId: String(formData.get("accountId")),
+      amount: String(formData.get("amount")),
+      description: String(formData.get("description")),
+      categoryId: String(formData.get("categoryId") || "") || undefined,
+      occurredAt: formData.get("occurredAt")
+        ? civilDateIsoToInstant(String(formData.get("occurredAt")))
+        : new Date(),
+      categorization: categorizationFrom(formData),
+    });
+  } catch {
+    await flashError("Montante inválido. Usa vírgula ou ponto decimal (ex.: 6,70).", target);
+    finishFormNavigation(formData);
+    return;
+  }
+
   if (!created) {
     await flashError("Não foi possível registar a despesa. Verifica a conta e o montante.", target);
     finishFormNavigation(formData);

@@ -44,7 +44,7 @@ export function NewTransactionDrawer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const requestSequence = useRef(0);
   const lastFingerprint = useRef("");
-  const { saving, armSubmit, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
+  const { saving, armSubmit, resetArmed, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
 
   const categoryOptions = useMemo(() => {
     const merged = new Map(categories.map((category) => [category.id, category]));
@@ -156,6 +156,7 @@ export function NewTransactionDrawer({
             }
             className={isDesktop ? "flex min-h-0 flex-1 flex-col" : "flex flex-col"}
             onSubmit={onFormSubmit}
+            onInvalid={resetArmed}
           >
             <FormReturnTo to="/transacoes" />
             <div
@@ -309,7 +310,12 @@ export function NewTransactionDrawer({
                 <button type="button" className={secondaryButtonClassName} onClick={closeDrawer} disabled={saving}>
                   Cancelar
                 </button>
-                <PendingSubmitButton label={submitLabel} saving={saving} onArmSubmit={armSubmit} />
+                <PendingSubmitButton
+                  label={submitLabel}
+                  saving={saving}
+                  onArmSubmit={armSubmit}
+                  onSubmitAborted={resetArmed}
+                />
               </div>
             ) : null}
           </form>
@@ -341,6 +347,7 @@ export function NewTransactionDrawer({
                 className="min-h-11 w-full justify-center"
                 saving={saving}
                 onArmSubmit={armSubmit}
+                onSubmitAborted={resetArmed}
               />
             )
           }

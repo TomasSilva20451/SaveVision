@@ -36,5 +36,9 @@ export function useFormSubmitLock(open: boolean) {
     setArmed(true);
   }, []);
 
-  return { saving, armSubmit, onFormPendingChange, onFormSubmit: armSubmit };
+  const resetArmed = useCallback(() => {
+    setArmed(false);
+  }, []);
+
+  return { saving, armSubmit, resetArmed, onFormPendingChange, onFormSubmit: armSubmit };
 }

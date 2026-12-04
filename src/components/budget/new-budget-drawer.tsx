@@ -30,7 +30,7 @@ export function NewBudgetDrawer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const isDesktop = useMinWidthMd();
   const close = () => setOpen(false);
-  const { saving, armSubmit, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
+  const { saving, armSubmit, resetArmed, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
 
   const form = (
     <form
@@ -38,6 +38,7 @@ export function NewBudgetDrawer({
       action={upsertBudgetLineAction}
       className={isDesktop ? "flex h-full min-h-0 flex-col" : "grid gap-4 px-5 pb-5"}
       onSubmit={onFormSubmit}
+      onInvalid={resetArmed}
     >
       <FormReturnTo to="/orcamentos" />
       <div
@@ -65,7 +66,7 @@ export function NewBudgetDrawer({
         <label className={labelClassName}>Limite (EUR)<input name="limitAmount" required inputMode="decimal" className={inputClassName} /></label>
       </div>
       <FormPendingBridge onPendingChange={onFormPendingChange} />
-      {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Guardar limite" saving={saving} onArmSubmit={armSubmit} /></div> : null}
+      {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Guardar limite" saving={saving} onArmSubmit={armSubmit} onSubmitAborted={resetArmed} /></div> : null}
     </form>
   );
 
@@ -77,7 +78,7 @@ export function NewBudgetDrawer({
       {isDesktop ? (
         <SideDrawer open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef}>{form}</SideDrawer>
       ) : (
-        <BottomSheet open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef} footer={<PendingSubmitButton form={formId} label="Guardar limite" className="min-h-11 w-full justify-center" saving={saving} onArmSubmit={armSubmit} />}>{form}</BottomSheet>
+        <BottomSheet open={open} onClose={close} titleId={titleId} returnFocusRef={triggerRef} footer={<PendingSubmitButton form={formId} label="Guardar limite" className="min-h-11 w-full justify-center" saving={saving} onArmSubmit={armSubmit} onSubmitAborted={resetArmed} />}>{form}</BottomSheet>
       )}
     </>
   );

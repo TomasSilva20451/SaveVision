@@ -46,7 +46,7 @@ export function NewRecurringDrawer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const isDesktop = useMinWidthMd();
   const close = () => setOpen(false);
-  const { saving, armSubmit, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
+  const { saving, armSubmit, resetArmed, onFormPendingChange, onFormSubmit } = useFormSubmitLock(open);
   const paymentAccounts = sortPaymentAccounts(accounts);
   const preferredAccountId = preferredPaymentAccountId(paymentAccounts);
 
@@ -56,6 +56,7 @@ export function NewRecurringDrawer({
       action={createRecurringExpenseAction}
       className={isDesktop ? "flex h-full min-h-0 flex-col" : "grid gap-4 px-5 pb-5"}
       onSubmit={onFormSubmit}
+      onInvalid={resetArmed}
     >
       <FormReturnTo to="/despesas-recorrentes" />
       <div className={isDesktop ? "flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4" : "sticky top-0 z-10 -mx-5 border-b border-[var(--border)] bg-[var(--surface)] px-5 pb-3 pt-1"}>
@@ -78,7 +79,7 @@ export function NewRecurringDrawer({
         <label className={labelClassName}>Associar a empréstimo/passivo (opcional)<select name="linkedLiabilityId" className={inputClassName} data-testid="recurring-liability-link-create"><option value="">— Nenhum —</option>{liabilities.map((liability) => <option key={liability.id} value={liability.id}>{liability.title}</option>)}</select></label>
       </div>
       <FormPendingBridge onPendingChange={onFormPendingChange} />
-      {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Criar recorrência" saving={saving} onArmSubmit={armSubmit} /></div> : null}
+      {isDesktop ? <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-4"><button type="button" className={secondaryButtonClassName} onClick={close} disabled={saving}>Cancelar</button><PendingSubmitButton label="Criar recorrência" saving={saving} onArmSubmit={armSubmit} onSubmitAborted={resetArmed} /></div> : null}
     </form>
   );
 
@@ -98,7 +99,7 @@ export function NewRecurringDrawer({
           titleId={titleId}
           returnFocusRef={triggerRef}
           tall
-          footer={<PendingSubmitButton form={formId} label="Criar recorrência" className="min-h-11 w-full justify-center" saving={saving} onArmSubmit={armSubmit} />}
+          footer={<PendingSubmitButton form={formId} label="Criar recorrência" className="min-h-11 w-full justify-center" saving={saving} onArmSubmit={armSubmit} onSubmitAborted={resetArmed} />}
         >
           {drawerForm}
         </BottomSheet>
