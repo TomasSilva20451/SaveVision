@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AccountMark, accountTypeLabel } from "@/components/accounts/account-mark";
 import { AccountsCharts } from "@/components/accounts/accounts-charts";
 import { AddAccountDrawer } from "@/components/accounts/add-account-drawer";
+import { MobileAccountsWalletCarousel } from "@/components/accounts/mobile-accounts-wallet-carousel";
 import { DashboardKpiCard } from "@/components/dashboard/dashboard-kpi-card";
 import { AppShell } from "@/components/shell/app-shell";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -83,7 +84,7 @@ async function ContasContent() {
       }
       headerActions={<AddAccountDrawer />}
     >
-      <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="hidden min-w-0 gap-4 md:grid sm:grid-cols-2 xl:grid-cols-4">
         <DashboardKpiCard label="Saldo total" value={total.toFixed(2)} tone="accent" icon={<AccountMark type="CURRENT" bare />} />
         <DashboardKpiCard
           label="Contas à ordem"
@@ -110,7 +111,15 @@ async function ContasContent() {
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-5 md:hidden">
+        {accounts.length === 0 ? (
+          <EmptyState title="Sem contas" description="Adiciona a primeira conta para ver saldos e movimentos." />
+        ) : (
+          <MobileAccountsWalletCarousel accounts={accounts} totalBalance={total.toFixed(2)} />
+        )}
+      </div>
+
+      <div className="mt-5 hidden md:block">
         {accounts.length === 0 ? (
           <EmptyState title="Sem contas" description="Adiciona a primeira conta para ver saldos e movimentos." />
         ) : (
@@ -124,7 +133,7 @@ async function ContasContent() {
       </div>
 
       <div className="mt-5 grid min-w-0 gap-5 lg:grid-cols-5">
-        <section className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] lg:col-span-3">
+        <section className="hidden min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] md:block lg:col-span-3">
           <h2 className="text-base font-semibold">As suas contas</h2>
           <p className="mt-1 text-sm text-slate-500">Resumo de todas as contas bancárias.</p>
           {accounts.length === 0 ? (
@@ -180,7 +189,7 @@ async function ContasContent() {
           )}
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] lg:col-span-2">
+        <section className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] md:col-span-full lg:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold">Transações recentes</h2>
             <Link href="/transacoes" className="text-xs font-medium text-blue-600 hover:underline">

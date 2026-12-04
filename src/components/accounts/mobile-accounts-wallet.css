@@ -1,0 +1,152 @@
+.mobile-wallet-card {
+  position: relative;
+  display: flex;
+  min-height: 11.5rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  padding: 1.25rem 1.35rem 1.35rem;
+  color: #f8fafc;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.08) inset,
+    0 20px 48px rgb(15 23 42 / 0.22);
+}
+
+.mobile-wallet-card::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 70%;
+  border-radius: 50%;
+  opacity: 0.85;
+  filter: blur(0);
+  pointer-events: none;
+}
+
+.mobile-wallet-card--all {
+  background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 48%, #0c4a6e 100%);
+}
+
+.mobile-wallet-card--all::before {
+  background: radial-gradient(circle at 70% 30%, rgb(168 85 247 / 0.75), transparent 58%);
+}
+
+.mobile-wallet-card--current {
+  background: linear-gradient(155deg, #0f172a 0%, #1e3a5f 45%, #312e81 100%);
+}
+
+.mobile-wallet-card--current::before {
+  background: radial-gradient(circle at 75% 20%, rgb(56 189 248 / 0.7), transparent 55%);
+}
+
+.mobile-wallet-card--savings {
+  background: linear-gradient(155deg, #052e2b 0%, #064e3b 50%, #134e4a 100%);
+}
+
+.mobile-wallet-card--savings::before {
+  background: radial-gradient(circle at 72% 24%, rgb(52 211 153 / 0.65), transparent 58%);
+}
+
+.mobile-wallet-card--cash {
+  background: linear-gradient(155deg, #422006 0%, #713f12 50%, #1c1917 100%);
+}
+
+.mobile-wallet-card--cash::before {
+  background: radial-gradient(circle at 68% 22%, rgb(251 191 36 / 0.55), transparent 58%);
+}
+
+.mobile-wallet-card--investment,
+.mobile-wallet-card--brokerage,
+.mobile-wallet-card--crypto {
+  background: linear-gradient(155deg, #2e1065 0%, #4c1d95 50%, #1e1b4b 100%);
+}
+
+.mobile-wallet-card--investment::before,
+.mobile-wallet-card--brokerage::before,
+.mobile-wallet-card--crypto::before {
+  background: radial-gradient(circle at 70% 26%, rgb(167 139 250 / 0.6), transparent 58%);
+}
+
+.mobile-wallet-card--other,
+.mobile-wallet-card--liability {
+  background: linear-gradient(155deg, #1e293b 0%, #334155 55%, #0f172a 100%);
+}
+
+.mobile-wallet-card--other::before,
+.mobile-wallet-card--liability::before {
+  background: radial-gradient(circle at 72% 28%, rgb(148 163 184 / 0.45), transparent 58%);
+}
+
+.mobile-wallet-card__eyebrow {
+  position: relative;
+  z-index: 1;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(226 232 240 / 0.92);
+}
+
+.mobile-wallet-card__balance {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.35rem;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-wallet-card__name {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mobile-wallet-card__meta {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: rgb(226 232 240 / 0.72);
+}
+
+.mobile-wallet-card__actions {
+  position: relative;
+  z-index: 1;
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobile-wallet-card__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(15 23 42 / 0.28);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: rgb(248 250 252 / 0.95);
+  backdrop-filter: blur(8px);
+}
+
+.mobile-wallet-card__link {
+  margin-left: auto;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.mobile-wallet-card__link:hover {
+  background: rgb(255 255 255 / 0.22);
+}
