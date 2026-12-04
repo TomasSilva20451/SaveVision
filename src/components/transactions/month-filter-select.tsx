@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 export function MonthFilterSelect({
   value,
   options,
@@ -9,23 +11,26 @@ export function MonthFilterSelect({
   options: { value: string; label: string }[];
   className?: string;
 }) {
+  const router = useRouter();
+
+  const applyPeriod = (select: HTMLSelectElement) => {
+    const form = select.form;
+    if (!form) return;
+    const params = new URLSearchParams();
+    for (const [key, field] of new FormData(form).entries()) {
+      if (typeof field === "string" && field) params.set(key, field);
+    }
+    params.set("period", select.value);
+    router.push(`${window.location.pathname}?${params.toString()}`);
+  };
+
   return (
     <select
       name="period"
       defaultValue={value}
       aria-label="Mês"
       className={className ?? "h-9 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"}
-      onChange={(event) => {
-        const select = event.currentTarget;
-        const form = select.form;
-        if (!form) return;
-        const params = new URLSearchParams();
-        for (const [key, field] of new FormData(form).entries()) {
-          if (typeof field === "string" && field) params.set(key, field);
-        }
-        params.set("period", select.value);
-        window.location.assign(`${window.location.pathname}?${params.toString()}`);
-      }}
+      onChange={(event) => applyPeriod(event.currentTarget)}
     >
       {value === "" ? <option value="">Intervalo personalizado</option> : null}
       {options.map((option) => (

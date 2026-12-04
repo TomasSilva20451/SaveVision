@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForAppHydrated } from "./helpers/app-hydrated";
 import { installScrollProbe, readScrollProbe, seedTallBackgroundScroll } from "./helpers/page-scroll";
 
 const desktop = { width: 1440, height: 900 } as const;
@@ -20,14 +21,17 @@ test.describe("Transações — desktop", () => {
 
   test("filtra o mês atual e um mês passado", async ({ page }) => {
     await page.goto("/transacoes");
+    await waitForAppHydrated(page);
     const month = page.getByTestId("transactions-desktop-panel").getByLabel("Mês");
     await expect(month).toBeVisible();
     await expect(month).toHaveValue(/^\d{4}-\d{2}$/);
     await expect(month.locator("option")).toHaveCount(24);
     const previous = await month.locator("option").nth(1).getAttribute("value");
     expect(previous).toMatch(/^\d{4}-\d{2}$/);
-    await month.selectOption(previous!);
-    await expect(page).toHaveURL(new RegExp(`period=${previous}`));
+    await Promise.all([
+      page.waitForURL(new RegExp(`period=${previous}`)),
+      month.selectOption(previous!),
+    ]);
     await expect(month).toHaveValue(previous!);
   });
 
