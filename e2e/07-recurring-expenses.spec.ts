@@ -113,8 +113,8 @@ test.describe("Fase 17a — despesas recorrentes (João)", () => {
     await page.waitForTimeout(1500);
 
     await page.goto(`/contas/${accountId}`);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
-    const balanceAfter = parseBalance(await page.locator("h1 + p.text-lg").textContent());
+    await expect(page.getByTestId("account-statement-balance")).toBeVisible({ timeout: 15_000 });
+    const balanceAfter = parseBalance(await page.getByTestId("account-statement-balance").first().textContent());
     expect(balanceAfter).toBeCloseTo(balanceBefore - 47, 2);
 
     await page.goto("/despesas-recorrentes");

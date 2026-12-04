@@ -2,12 +2,15 @@ import { notFound, redirect } from "next/navigation";
 import { PageSuspenseFallback } from "@/components/ui/loading";
 import { Suspense } from "react";
 import { AppShell } from "@/components/shell/app-shell";
+import { AccountStatementDesktop } from "@/components/accounts/account-statement-desktop";
+import { MobileAccountStatement } from "@/components/accounts/mobile-account-statement";
 import { requireAuthenticatedUser } from "@/lib/auth/auth";
 import { ensureRequestDynamic } from "@/lib/auth/ensure-dynamic";
 import { readPageFlash } from "@/lib/ui/page-shell";
 import { requireWorkspaceAccess } from "@/lib/auth/workspace-access";
 import { calculateAccountBalance } from "@/lib/finance/aggregates";
 import { formatEUR } from "@/lib/finance/money";
+import type { TransactionListRow } from "@/lib/finance/transaction-day-groups";
 import { db } from "@/lib/db";
 import { listWorkspaceMovements } from "@/server/repositories/ledger";
 import { resolveWorkspaceContext } from "@/server/services/workspace-context";
@@ -37,8 +40,22 @@ async function ContaDetailContent({ accountId }: { accountId: string }) {
   const transactions = await db.transaction.findMany({
     where: { accountId, deletedAt: null },
     orderBy: { occurredAt: "desc" },
-    take: 50,
+    take: 120,
+    include: { category: { select: { name: true } } },
   });
+
+  const rows: TransactionListRow[] = transactions.map((tx) => ({
+    id: tx.id,
+    occurredAt: tx.occurredAt.toISOString(),
+    description: tx.description,
+    type: tx.type,
+    amount: tx.amount.toString(),
+    accountId: tx.accountId,
+    accountName: account.name,
+    categoryName: tx.category?.name ?? null,
+  }));
+
+  const balanceFormatted = formatEUR(balance.toFixed(2));
 
   return (
     <AppShell
@@ -47,21 +64,23 @@ async function ContaDetailContent({ accountId }: { accountId: string }) {
       activeWorkspaceId={selected?.id ?? null}
       flash={flash}
     >
-      <h1 className="text-2xl font-semibold">{account.name}</h1>
-      <p className="mt-2 text-lg">{formatEUR(balance.toFixed(2))}</p>
-      <ul className="mt-6 flex flex-col gap-2">
-        {transactions.map((tx) => (
-          <li
-            key={tx.id}
-            className="flex items-center justify-between rounded-lg border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800"
-          >
-            <span>
-              {tx.type} · {tx.description ?? "—"}
-            </span>
-            <span>{formatEUR(tx.amount.toString())}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="hidden md:block">
+        <h1 className="text-2xl font-semibold">{account.name}</h1>
+        <p className="mt-2 text-lg" data-testid="account-statement-balance">
+          {balanceFormatted}
+        </p>
+      </div>
+
+      <MobileAccountStatement
+        accountId={account.id}
+        accountName={account.name}
+        accountType={account.type}
+        institution={account.institution}
+        balance={balance.toFixed(2)}
+        rows={rows}
+      />
+
+      <AccountStatementDesktop accountId={account.id} rows={rows} />
     </AppShell>
   );
 }

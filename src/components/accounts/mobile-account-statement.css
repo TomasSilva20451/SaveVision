@@ -1,0 +1,215 @@
+.mobile-account-statement {
+  --stmt-search-bg: rgb(241 245 249);
+  --stmt-row-bg: rgb(248 250 252);
+  --stmt-row-hover: rgb(241 245 249);
+}
+
+.dark .mobile-account-statement {
+  --stmt-search-bg: rgb(30 41 59 / 0.85);
+  --stmt-row-bg: rgb(15 23 42 / 0.65);
+  --stmt-row-hover: rgb(30 41 59 / 0.9);
+}
+
+.mobile-account-statement__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -0.25rem 0 1rem;
+}
+
+.mobile-account-statement__back {
+  display: grid;
+  height: 2.75rem;
+  width: 2.75rem;
+  place-items: center;
+  border-radius: 9999px;
+  color: rgb(15 23 42);
+  transition: background 0.15s ease;
+}
+
+.dark .mobile-account-statement__back {
+  color: rgb(248 250 252);
+}
+
+.mobile-account-statement__back:hover {
+  background: rgb(241 245 249 / 0.9);
+}
+
+.dark .mobile-account-statement__back:hover {
+  background: rgb(30 41 59 / 0.8);
+}
+
+.mobile-account-statement__title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: rgb(15 23 42);
+}
+
+.dark .mobile-account-statement__title {
+  color: rgb(248 250 252);
+}
+
+.mobile-account-statement__search-wrap {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+.mobile-account-statement__search-icon {
+  pointer-events: none;
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgb(100 116 139);
+}
+
+.mobile-account-statement__search {
+  width: 100%;
+  height: 3rem;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--stmt-search-bg);
+  padding: 0 1rem 0 2.75rem;
+  font-size: 0.9375rem;
+  color: rgb(15 23 42);
+  outline: none;
+}
+
+.dark .mobile-account-statement__search {
+  color: rgb(248 250 252);
+}
+
+.mobile-account-statement__search::placeholder {
+  color: rgb(100 116 139);
+}
+
+.mobile-account-statement__search:focus-visible {
+  box-shadow: 0 0 0 2px rgb(59 130 246 / 0.35);
+}
+
+.mobile-account-statement__hero {
+  margin-bottom: 1.5rem;
+}
+
+.mobile-account-statement__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.account-statement-day__label {
+  margin-bottom: 0.65rem;
+  padding-left: 0.15rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgb(15 23 42);
+}
+
+.dark .account-statement-day__label {
+  color: rgb(248 250 252);
+}
+
+.account-statement-day__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.account-statement-row {
+  list-style: none;
+}
+
+.account-statement-row__inner {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 1.125rem;
+  background: var(--stmt-row-bg);
+  padding: 0.65rem 0.85rem 0.65rem 0.65rem;
+  transition: background 0.15s ease;
+}
+
+.account-statement-row__inner:active {
+  background: var(--stmt-row-hover);
+}
+
+.account-statement-row__copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.account-statement-row__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgb(15 23 42);
+}
+
+.dark .account-statement-row__title {
+  color: rgb(248 250 252);
+}
+
+.account-statement-row__meta {
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  color: rgb(100 116 139);
+}
+
+.account-statement-row__amount {
+  flex-shrink: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.account-statement-row__amount--in {
+  color: rgb(21 128 61);
+}
+
+.dark .account-statement-row__amount--in {
+  color: rgb(74 222 128);
+}
+
+.account-statement-row__amount--out {
+  color: rgb(15 23 42);
+}
+
+.dark .account-statement-row__amount--out {
+  color: rgb(248 250 252);
+}
+
+.account-statement-row__amount--transfer {
+  color: rgb(3 105 161);
+}
+
+.dark .account-statement-row__amount--transfer {
+  color: rgb(125 211 252);
+}
+
+.account-statement-row__amount--muted {
+  color: rgb(71 85 105);
+}
+
+.dark .account-statement-row__amount--muted {
+  color: rgb(148 163 184);
+}
+
+.mobile-account-statement__footer-link {
+  display: inline-flex;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(37 99 235);
+}
+
+.dark .mobile-account-statement__footer-link {
+  color: rgb(96 165 250);
+}
