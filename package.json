@@ -117,7 +117,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cyclonedx/cdxgen": "^12.9.0",
+    "@cyclonedx/cdxgen": "^12.9.3",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "^4.3.5",
