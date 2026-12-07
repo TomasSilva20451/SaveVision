@@ -118,7 +118,7 @@
   },
   "devDependencies": {
     "@cyclonedx/cdxgen": "^12.9.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "^4.3.5",
     "@types/node": "^26.6.6",
